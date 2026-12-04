@@ -1,0 +1,46 @@
+name: Test severity filter reduces findings
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - id: all
+        uses: .
+        with:
+          path: tests/fixtures/act-harness-vulnerable
+          severity: low
+          fail-on: none
+          update-feeds: 'false'
+          comment-on-pr: 'false'
+      - id: critical
+        uses: .
+        with:
+          path: tests/fixtures/act-harness-vulnerable
+          severity: critical
+          fail-on: none
+          update-feeds: 'false'
+          comment-on-pr: 'false'
+      - name: Assert critical-only scan has no more findings than full scan
+        env:
+          ALL: ${{ steps.all.outputs.findings-count }}
+          CRIT: ${{ steps.critical.outputs.findings-count }}
+          CRIT_EXIT: ${{ steps.critical.outputs.exit-code }}
+        run: |
+          echo "low+ findings: $ALL"
+          echo "critical findings: $CRIT"
+          echo "critical exit-code: $CRIT_EXIT"
+          if ! [[ "$ALL" =~ ^[0-9]+$ ]] || ! [[ "$CRIT" =~ ^[0-9]+$ ]]; then
+            echo "FAIL: counts not integers"; exit 1
+          fi
+          if [ "$CRIT_EXIT" != "0" ]; then
+            echo "FAIL: expected exit-code 0"; exit 1
+          fi
+          if [ "$ALL" -lt 1 ]; then
+            echo "FAIL: expected findings at low severity"; exit 1
+          fi
+          if [ "$CRIT" -gt "$ALL" ]; then
+            echo "FAIL: critical-only scan reported more findings than low+ scan"; exit 1
+          fi
+          echo "PASS"

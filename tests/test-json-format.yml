@@ -1,0 +1,35 @@
+name: Test JSON output format
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Remove any stale output
+        run: rm -f "$GITHUB_WORKSPACE/agent-audit-results.sarif"
+      - id: action
+        uses: .
+        with:
+          path: tests/fixtures/act-harness-vulnerable
+          format: json
+          upload-sarif: 'false'
+          fail-on: none
+          update-feeds: 'false'
+          comment-on-pr: 'false'
+      - name: Assert JSON output written
+        env:
+          EXIT_CODE: ${{ steps.action.outputs.exit-code }}
+          OUT: ${{ steps.action.outputs.sarif-file }}
+        run: |
+          echo "exit-code: $EXIT_CODE"
+          echo "output file: $OUT"
+          if [ "$EXIT_CODE" != "0" ]; then
+            echo "FAIL: expected exit-code 0"; exit 1
+          fi
+          F="$GITHUB_WORKSPACE/$OUT"
+          if [ ! -s "$F" ]; then
+            echo "FAIL: output file missing"; exit 1
+          fi
+          python3 -c "import json; json.load(open('$F')); print('valid JSON')"
+          echo "PASS"
