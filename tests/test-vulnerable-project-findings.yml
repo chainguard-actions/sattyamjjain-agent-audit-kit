@@ -1,0 +1,41 @@
+name: Test scan of a vulnerable project reports findings (fail-on none)
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Remove stale SARIF from earlier runs
+        run: rm -f "$GITHUB_WORKSPACE/agent-audit-results.sarif"
+      - id: action
+        uses: .
+        with:
+          path: tests/fixtures/vulnerable-project
+          severity: info
+          fail-on: none
+          update-feeds: 'false'
+          comment-on-pr: 'false'
+      - name: Assert findings reported
+        env:
+          EXIT_CODE: ${{ steps.action.outputs.exit-code }}
+          FINDINGS: ${{ steps.action.outputs.findings-count }}
+        run: |
+          echo "exit-code=$EXIT_CODE findings=$FINDINGS"
+          if [ "$EXIT_CODE" != "0" ]; then echo "FAIL: expected exit-code 0 with fail-on none"; exit 1; fi
+          if ! echo "$FINDINGS" | grep -qE '^[0-9]+$' || [ "$FINDINGS" -lt 1 ]; then
+            echo "FAIL: expected at least one finding"; exit 1
+          fi
+          echo "PASS"
+      - name: Assert SARIF contains results
+        run: |
+          F="$GITHUB_WORKSPACE/agent-audit-results.sarif"
+          if [ ! -f "$F" ]; then echo "FAIL: SARIF file missing"; exit 1; fi
+          python3 - "$F" <<'EOF'
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          results = d["runs"][0].get("results", [])
+          print("results:", len(results))
+          assert results, "expected SARIF results"
+          EOF
+          echo "PASS"

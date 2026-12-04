@@ -1,0 +1,31 @@
+name: Test JSON output format
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Remove stale output from earlier runs
+        run: rm -f "$GITHUB_WORKSPACE/agent-audit-results.sarif"
+      - id: action
+        uses: .
+        with:
+          path: tests/fixtures/clean-project
+          format: json
+          upload-sarif: 'false'
+          fail-on: none
+          update-feeds: 'false'
+          comment-on-pr: 'false'
+      - name: Assert JSON report written
+        env:
+          EXIT_CODE: ${{ steps.action.outputs.exit-code }}
+          OUT: ${{ steps.action.outputs.sarif-file }}
+        run: |
+          echo "exit-code=$EXIT_CODE out=$OUT"
+          if [ "$EXIT_CODE" != "0" ]; then echo "FAIL: expected exit-code 0"; exit 1; fi
+          F="$GITHUB_WORKSPACE/$OUT"
+          if [ ! -f "$F" ]; then echo "FAIL: report file missing"; exit 1; fi
+          head -c 500 "$F"; echo
+          python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$F" || { echo "FAIL: not valid JSON"; exit 1; }
+          echo "PASS"

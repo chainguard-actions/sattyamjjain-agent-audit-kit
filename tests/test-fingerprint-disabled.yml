@@ -1,0 +1,38 @@
+name: Test fingerprint-strategy disabled emits no fingerprints
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Remove stale SARIF from earlier runs
+        run: rm -f "$GITHUB_WORKSPACE/agent-audit-results.sarif"
+      - id: action
+        uses: .
+        with:
+          path: tests/fixtures/vulnerable-project
+          severity: info
+          fail-on: none
+          fingerprint-strategy: disabled
+          update-feeds: 'false'
+          comment-on-pr: 'false'
+      - name: Assert no fingerprints in SARIF
+        env:
+          EXIT_CODE: ${{ steps.action.outputs.exit-code }}
+        run: |
+          echo "exit-code=$EXIT_CODE"
+          if [ "$EXIT_CODE" != "0" ]; then echo "FAIL: expected exit-code 0"; exit 1; fi
+          F="$GITHUB_WORKSPACE/agent-audit-results.sarif"
+          if [ ! -f "$F" ]; then echo "FAIL: SARIF file missing"; exit 1; fi
+          python3 - "$F" <<'EOF'
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          results = d["runs"][0].get("results", [])
+          print("results:", len(results))
+          bad = [r.get("ruleId") for r in results if r.get("partialFingerprints") or r.get("fingerprints")]
+          if bad:
+              print("FAIL: fingerprints present for", bad[:5])
+              sys.exit(1)
+          EOF
+          echo "PASS"
