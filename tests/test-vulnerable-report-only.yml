@@ -1,0 +1,41 @@
+name: Test vulnerable project reported without failing
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Remove stale SARIF
+        run: rm -f "$GITHUB_WORKSPACE/agent-audit-results.sarif"
+      - id: action
+        uses: .
+        with:
+          path: tests/fixtures/aak-vulnerable
+          severity: low
+          fail-on: none
+          update-feeds: 'false'
+          comment-on-pr: 'false'
+      - name: Assert findings detected
+        env:
+          FINDINGS: ${{ steps.action.outputs.findings-count }}
+          CRITICAL: ${{ steps.action.outputs.critical-count }}
+          HIGH: ${{ steps.action.outputs.high-count }}
+          EXIT_CODE: ${{ steps.action.outputs.exit-code }}
+        run: |
+          echo "findings=$FINDINGS critical=$CRITICAL high=$HIGH exit=$EXIT_CODE"
+          if [ "$EXIT_CODE" != "0" ]; then echo "FAIL: exit-code should be 0 with fail-on none"; exit 1; fi
+          if ! [ "$FINDINGS" -gt 0 ] 2>/dev/null; then echo "FAIL: expected findings > 0"; exit 1; fi
+          SUM=$((CRITICAL + HIGH))
+          if [ "$SUM" -gt "$FINDINGS" ]; then echo "FAIL: critical+high exceeds total"; exit 1; fi
+          echo "PASS"
+      - name: Assert SARIF has results
+        env:
+          FINDINGS: ${{ steps.action.outputs.findings-count }}
+        run: |
+          F="$GITHUB_WORKSPACE/agent-audit-results.sarif"
+          if [ ! -f "$F" ]; then echo "FAIL: SARIF file missing"; exit 1; fi
+          N=$(python3 -c "import json;print(len(json.load(open('$F'))['runs'][0].get('results',[])))")
+          echo "SARIF results: $N"
+          if [ "$N" != "$FINDINGS" ]; then echo "FAIL: SARIF result count != findings-count"; exit 1; fi
+          echo "PASS"

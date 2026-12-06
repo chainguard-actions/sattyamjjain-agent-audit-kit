@@ -1,0 +1,122 @@
+{
+  "description": "Reviewed mappings from a CNA's (vendor, product) pair or repository to what AAK can match it against. `rows` name the PyPI or npm package it publishes: agent_audit_kit/nvd_feed.py reads a row only for an NVD record whose CNA data carries no packageURL and no PyPI or npm collectionURL, which name the package themselves. Add a row only after checking that the package's own page on pypi.org or npmjs.com names the same project (its repository), never from a name alone, and set `reviewed` to that date. `launch` rows name how a project starts software that is on neither registry, for AAK-KNOWN-VULN-002: the `commands` an MCP config runs (file names), the Go `go_modules` it starts with `go run`, and the `images` a compose file or `docker run` names. Take each name from the project's own repository (the binary its README puts in an MCP config, the module path in its go.mod, the images its README or compose file names), never from a name alone, and set `reviewed` to that date.",
+  "rows": [
+    {
+      "vendor": "IBM",
+      "product": "Langflow OSS",
+      "repo": "https://github.com/langflow-ai/langflow",
+      "ecosystem": "PyPI",
+      "name": "langflow",
+      "reviewed": "2026-10-30"
+    },
+    {
+      "vendor": "sindresorhus",
+      "product": "open",
+      "repo": "https://github.com/sindresorhus/open",
+      "ecosystem": "npm",
+      "name": "open",
+      "reviewed": "2026-10-30"
+    },
+    {
+      "vendor": "modelcontextprotocol",
+      "product": "inspector",
+      "repo": "https://github.com/modelcontextprotocol/inspector",
+      "ecosystem": "npm",
+      "name": "@modelcontextprotocol/inspector",
+      "reviewed": "2026-10-30"
+    },
+    {
+      "vendor": "samanhappy",
+      "product": "MCPHub",
+      "repo": "https://github.com/samanhappy/mcphub",
+      "ecosystem": "npm",
+      "name": "@samanhappy/mcphub",
+      "reviewed": "2026-11-02",
+      "checked": "npm's registry record for @samanhappy/mcphub, which its npmjs.com page renders (the page answers a script with a bot check), carries no repository field, so the page shows the project only in its README, which links github.com/samanhappy/mcphub; that repository's package.json is named @samanhappy/mcphub and its npm-publish.yml publishes it to registry.npmjs.org."
+    },
+    {
+      "vendor": "agentscope-ai",
+      "product": "AgentScope",
+      "repo": "https://github.com/agentscope-ai/agentscope",
+      "ecosystem": "PyPI",
+      "name": "agentscope",
+      "reviewed": "2026-11-07",
+      "checked": "pypi.org names https://github.com/agentscope-ai/agentscope as this package's Homepage and Repository, the repository NVD's record of CVE-2026-123022 references, and lists releases 2.0.0 to 2.0.11, the versions the record names."
+    },
+    {
+      "vendor": "@tsparticles",
+      "product": "mcp-server",
+      "ecosystem": "npm",
+      "name": "@tsparticles/mcp-server",
+      "reviewed": "2026-11-07",
+      "checked": "npm's registry record for @tsparticles/mcp-server, which its npmjs.com page renders (the page answers a script with a bot check), names git+https://github.com/tsparticles/tsparticles.git, directory integrations/mcp-server, the repository and path NVD's records of CVE-2026-76892 and CVE-2026-76893 name. This row carries no `repo` on purpose: that monorepo publishes other packages, and a CNA record naming only the repository must not map to this one. The same records' tsparticles/tsparticles block maps to nothing."
+    }
+  ],
+  "launch": [
+    {
+      "vendor": "gojue",
+      "product": "moling",
+      "repo": "https://github.com/gojue/moling",
+      "commands": [
+        "moling"
+      ],
+      "go_modules": [
+        "github.com/gojue/moling"
+      ],
+      "images": [],
+      "reviewed": "2026-10-31"
+    },
+    {
+      "vendor": "fctr-id",
+      "product": "okta-ai-agent",
+      "repo": "https://github.com/fctr-id/okta-ai-agent",
+      "commands": [],
+      "go_modules": [],
+      "images": [
+        "fctrid/ai-agent-for-okta"
+      ],
+      "reviewed": "2026-10-31"
+    },
+    {
+      "vendor": "clidey",
+      "product": "whodb",
+      "repo": "https://github.com/clidey/whodb",
+      "commands": [
+        "whodb",
+        "whodb-cli"
+      ],
+      "go_modules": [],
+      "images": [
+        "clidey/whodb-cli"
+      ],
+      "reviewed": "2026-11-28",
+      "checked": "cli/README.md at 0.131.0 puts `\"command\": \"whodb\"` with `mcp serve` in an MCP config, says the command was renamed from `whodb-cli`, which the installer, Homebrew formula, npm package and Docker image still provide as an alias, and offers the image pre-built as `docker pull clidey/whodb-cli:latest` beside a local build its Docker MCP example runs with `mcp serve`. Docker Hub's clidey/whodb-cli is tagged by release (0.90.0 to 0.139.0 on 2026-11-28). No Go module is listed: the CLI's module, github.com/clidey/whodb/cli, has no `cli/v...` tags to name a release by, and the README builds it from a clone. The `clidey/whodb` web image (core/Dockerfile) holds no MCP server. The npm packages are AAK-MCP-WHODB-CVE-2026-138032-001's rows, not this one's."
+    },
+    {
+      "vendor": "eosphoros-ai",
+      "product": "DB-GPT",
+      "repo": "https://github.com/eosphoros-ai/DB-GPT",
+      "commands": [],
+      "go_modules": [],
+      "images": [
+        "eosphorosai/dbgpt-openai",
+        "eosphorosai/dbgpt"
+      ],
+      "reviewed": "2026-11-29",
+      "checked": "docker-compose.yml at v0.8.2 runs `eosphorosai/dbgpt-openai:latest`, and docs/docs/installation/docker.md at v0.8.2 pulls and runs `eosphorosai/dbgpt-openai` for API models and `eosphorosai/dbgpt` for local GPU models; docker/base/build_image.sh names the latter. Docker Hub tags both by release (`dbgpt-openai` v0.7.0 to v0.8.3, `dbgpt` v0.3.5 to v0.8.3), and `latest` was the v0.8.3 digest of each on 2026-11-29. No command is listed: DB-GPT is a web server, not something an MCP config starts. No Go module. PyPI's `dbgpt-app` is AAK-DBGPT-CVE-2026-137681-001's row, not this one's."
+    },
+    {
+      "vendor": "uvwt",
+      "product": "agentdock",
+      "repo": "https://github.com/uvwt/agentdock",
+      "commands": [],
+      "go_modules": [],
+      "images": [
+        "ghcr.io/uvwt/agentdock",
+        "agentdockio/agentdock"
+      ],
+      "reviewed": "2026-11-29",
+      "checked": "README.md at v1.1.1 links the image as `ghcr.io/uvwt/agentdock` and on Docker Hub as `agentdockio/agentdock`, and its docker-compose.yml runs `${AGENTDOCK_IMAGE:-ghcr.io/uvwt/agentdock:latest}`; the docs (uvwt/agentdock-docs, operations/docker.md) name the `latest`/`vX.Y.Z`, `dev-*` and `browser-*` tags. Both registries tag releases `vX.Y.Z`, with v1.1.0, v1.1.1 and v1.2.0 on each on 2026-11-29. No command is listed: the README's MCP config names AgentDock by URL (`http://127.0.0.1:8765/mcp`), which starts nothing, and the binary installs from release archives and install.sh. No Go module: go.mod declares github.com/uvwt/agentdock, but the README and docs never start it with `go run`. npm's `agentdock` (a terminal console for @agentdock/daemon) and PyPI's (bestagents/agentdock) are other projects."
+    }
+  ]
+}
