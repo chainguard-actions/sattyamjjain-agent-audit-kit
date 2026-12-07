@@ -1,0 +1,12 @@
+id = "agent-audit-kit-lsp"
+name = "AgentAuditKit"
+version = "0.7.0"
+schema_version = 1
+authors = ["sattyamjjain <platform.dev@attri.ai>"]
+description = "AgentAuditKit's security findings on MCP configs, agent instructions, hooks and skills, as you type."
+repository = "https://github.com/sattyamjjain/agent-audit-kit"
+
+[language_servers.agent-audit-kit]
+name = "AgentAuditKit"
+# Written by scripts/gen_editor_surfaces.py (`make editor-surfaces`) from the table of files AAK reads.
+languages = ["Go", "JSON", "JSONC", "JavaScript", "Markdown", "Python", "Rust", "Shell Script", "TOML", "TSX", "TypeScript", "YAML"]

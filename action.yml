@@ -1,0 +1,148 @@
+name: 'AgentAuditKit MCP Security Scan'
+description: 'AgentAuditKit — MCP Security Scan (744 rules, OWASP Agentic Top 10 + MCP Top 10)'
+author: 'sattyamjjain'
+
+branding:
+  icon: 'shield'
+  color: 'red'
+
+inputs:
+  path:
+    description: 'Project directory to scan'
+    required: false
+    default: '.'
+  severity:
+    description: 'Minimum severity to report (critical, high, medium, low, info)'
+    required: false
+    default: 'low'
+  fail-on:
+    description: 'Fail the action if findings at or above this severity (critical, high, medium, low, none)'
+    required: false
+    default: 'high'
+  format:
+    description: 'Output format (console, json, json-v1, sarif, compact, junit, gitlab-sast, csv, html). The counts and the sarif-file output read the report as SARIF, so keep sarif here and add other formats with extra-reports.'
+    required: false
+    default: 'sarif'
+  upload-sarif:
+    description: 'Deprecated name of write-sarif, removed in 0.8.0. When set, its value is used for write-sarif. It never uploaded anything.'
+    required: false
+    default: ''
+    deprecationMessage: 'upload-sarif never uploaded and is deprecated; it will be removed in 0.8.0. Rename it to write-sarif, which takes the same values, and upload the sarif-file output with github/codeql-action/upload-sarif.'
+  include-user-config:
+    description: 'Also read user-level state outside the project: ~/.claude.json, ~/.claude/settings.json, the npx and uv launcher caches, and the editor extension folders'
+    required: false
+    default: 'false'
+  rules:
+    description: 'Comma-separated rule IDs to run (default: all)'
+    required: false
+    default: ''
+  exclude-rules:
+    description: 'Comma-separated rule IDs to skip'
+    required: false
+    default: ''
+  preset:
+    description: 'Activate a curated rule preset (e.g. "mcp-ox-2026-04"). Equivalent to --preset on the CLI.'
+    required: false
+    default: ''
+  ignore-paths:
+    description: 'Comma-separated paths to skip during scan'
+    required: false
+    default: ''
+  config:
+    description: 'Path to .agent-audit-kit.yml configuration file'
+    required: false
+    default: ''
+  comment-on-pr:
+    description: 'Post a sticky PR comment summarising findings (requires pull-request event + issues:write). A Markdown table is also written to $GITHUB_STEP_SUMMARY in every run.'
+    required: false
+    default: 'true'
+  fingerprint-strategy:
+    description: 'SARIF fingerprint mode. "auto" (default) uses content-hash when source is co-located, else location-hash — matches GitHub Code Scanning de-dup. "line-hash" forces content-hash; "disabled" emits no fingerprints (for marketplace runners that compute them downstream). GH Code Scanning requires self-emitted fingerprints when the SARIF uploader is not co-located with source: https://docs.github.com/en/code-security/code-scanning/integrating-with-code-scanning/sarif-support-for-code-scanning'
+    required: false
+    default: 'auto'
+  update-feeds:
+    description: 'Run `agent-audit-kit update --nvd-days 0` before the scan, so the malicious-release and advisory feeds are rebuilt from OSV that day (about 300 MB and 1.5 minutes) instead of read from the copies bundled with this release, which each release refreshes within 2 days of its tag. NVD is not read (120 days of it took 14 minutes); its entries are kept from the bundled feed. When the update fails the Action warns and scans anyway, and the scan names any feed older than 3 days. Set to false for an offline scan.'
+    required: false
+    default: 'true'
+  # Inputs are declared in the order of runs.args below, which is the order
+  # entrypoint.sh reads them in. A new input takes the next slot; a removed one
+  # leaves its slot in args as ''. tests/test_action_inputs.py pins the table.
+  write-sarif:
+    description: 'Write the report to agent-audit-results.sarif in the workspace, set the `sarif-file` output to it, and, when format is sarif, print a pointer to the upload step. This action does not upload directly: add a `github/codeql-action/upload-sarif` step with `security-events: write`. See https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/cli.md#sarif-integration. `false` keeps the report out of the workspace and leaves `sarif-file` unset.'
+    required: false
+    default: 'true'
+  baseline:
+    description: 'Path to a baseline file (from `agent-audit-kit scan . --create-baseline FILE`, committed to the repository) or a SARIF report from an earlier run. Findings recorded in it are suppressed and only new ones are reported and gated. Empty uses the config''s `baseline` key, if any.'
+    required: false
+    default: ''
+  sarif-suppressed:
+    description: 'Whether the SARIF keeps findings an aak-ignore comment, a waiver or the baseline suppressed, as results carrying suppressions[] (include) or leaves them out (omit, the default). GitHub code scanning ignores suppressions[] and would open an alert for each included one.'
+    required: false
+    default: 'omit'
+  badge-json:
+    description: 'Path in the workspace, such as .aak/badge.json, for a shields.io endpoint badge of the project''s grade, written after the scan by `agent-audit-kit score PATH --badge-json -o <this path>`, with NAME-provenance.json beside it (release, rule-bundle SHA-256, commit, date, counts). The grade is read with every rule: the rules, exclude-rules, preset, ignore-paths, config and baseline inputs do not change it; only aak-ignore comments and the waivers and baseline in the project''s own .agent-audit-kit.yml do. Empty writes no badge. See https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/guides/secure-your-mcp-server.md'
+    required: false
+    default: ''
+  feed-bundle:
+    description: 'Path in the workspace to a feed bundle: aak-feeds-X.Y.Z.tar.gz from a release, or one `agent-audit-kit update --export` wrote, with its .sha256 file beside it. When set, the Action runs `agent-audit-kit update --import <this path>` before the scan instead of update-feeds, so the scan reads those feeds and nothing is downloaded. The image has no sigstore, so check the signature in an earlier step (`agent-audit-kit verify-bundle BUNDLE --signature BUNDLE.sigstore.json --tag vX.Y.Z` with the verify extra). A refused import is a warning, and the scan runs with the feeds already on hand. Empty leaves it to update-feeds. See https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/how-to/air-gapped-ci.md'
+    required: false
+    default: ''
+  extra-reports:
+    description: 'More reports of the same scan, one FORMAT=PATH per line (junit=aak-junit.xml, gitlab-sast=gl-sast-report.json, csv=aak.csv, html=aak.html, or any other format value); each is passed to the scan as --extra-report and holds the same findings as the SARIF. Paths are relative to the workspace. Empty writes none.'
+    required: false
+    default: ''
+  org-policy:
+    description: 'Your organization''s policy for this scan, as `agent-audit-kit scan --org-policy` takes it: a path in the workspace, or an https URL ending `#sha256=<hex>`. Its floor holds the gate, severity, feed age, locked rules, ignored paths and waivers to what it sets, whatever the repository''s .agent-audit-kit.yml says, and its allow and deny lists report MCP servers, hosts and packages (AAK-ORGPOLICY-*). Set it in the workflow your platform team owns. Empty runs without one, unless the repository''s config names one with extends. See https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/how-to/org-policy.md'
+    required: false
+    default: ''
+  allow-policy-fetch:
+    description: 'true lets the scan download an org-policy URL (10 s, 1 MB, public addresses only); the bytes must match the URL''s #sha256= pin. Off by default: the scan then makes no connection for a policy.'
+    required: false
+    default: 'false'
+  require-policy-sha256:
+    description: 'The SHA-256 the org policy in force must have; the scan exits 2 when it differs or no policy is in force, so a repository cannot drop or swap the policy its config names. Empty skips the check.'
+    required: false
+    default: ''
+
+outputs:
+  findings-count:
+    description: 'Total number of findings'
+  critical-count:
+    description: 'Number of critical findings'
+  high-count:
+    description: 'Number of high severity findings'
+  sarif-file:
+    description: 'Path to the SARIF output file; unset when write-sarif is false'
+  exit-code:
+    description: 'Exit code from the scan (0=pass, 1=findings exceed threshold, 2=error)'
+
+runs:
+  using: 'docker'
+  image: 'Dockerfile'
+  # The image's own entrypoint is the CLI (`docker run IMAGE scan /project`);
+  # the args below are this Action's inputs in order, which only the bridge reads.
+  entrypoint: '/entrypoint.sh'
+  args:
+    - ${{ inputs.path }}
+    - ${{ inputs.severity }}
+    - ${{ inputs.fail-on }}
+    - ${{ inputs.format }}
+    - ${{ inputs.upload-sarif }}
+    - ${{ inputs.include-user-config }}
+    - ${{ inputs.rules }}
+    - ${{ inputs.exclude-rules }}
+    - ${{ inputs.preset }}
+    - ${{ inputs.ignore-paths }}
+    - ${{ inputs.config }}
+    - ${{ inputs.comment-on-pr }}
+    - ${{ inputs.fingerprint-strategy }}
+    - ${{ inputs.update-feeds }}
+    - ${{ inputs.write-sarif }}
+    - ${{ inputs.baseline }}
+    - ${{ inputs.sarif-suppressed }}
+    - ${{ inputs.badge-json }}
+    - ${{ inputs.feed-bundle }}
+    - ${{ inputs.extra-reports }}
+    - ${{ inputs.org-policy }}
+    - ${{ inputs.allow-policy-fetch }}
+    - ${{ inputs.require-policy-sha256 }}

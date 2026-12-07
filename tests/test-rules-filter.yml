@@ -1,0 +1,38 @@
+name: Test rules input restricts the scan
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Remove stale SARIF
+        run: rm -f "$GITHUB_WORKSPACE/agent-audit-results.sarif"
+      - id: action
+        uses: .
+        with:
+          path: tests/fixtures/vulnerable-project
+          fail-on: none
+          update-feeds: 'false'
+          rules: AAK-MCP-001
+      - name: Assert only the selected rule reported
+        env:
+          EXIT_CODE: ${{ steps.action.outputs.exit-code }}
+        run: |
+          echo "exit-code=$EXIT_CODE"
+          if [ "$EXIT_CODE" != "0" ]; then
+            echo "FAIL: expected exit-code 0"
+            exit 1
+          fi
+          F="$GITHUB_WORKSPACE/agent-audit-results.sarif"
+          python3 - "$F" <<'EOF'
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          results = d["runs"][0].get("results", [])
+          ids = {r.get("ruleId") for r in results}
+          print("rule ids:", sorted(ids))
+          other = ids - {"AAK-MCP-001", "AAK-INTERNAL-SCANNER-FAIL"}
+          assert not other, f"unexpected rules reported: {other}"
+          assert "AAK-MCP-001" in ids, "AAK-MCP-001 not reported"
+          EOF
+          echo "PASS"

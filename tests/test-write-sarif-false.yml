@@ -1,0 +1,42 @@
+name: Test write-sarif false leaves sarif-file unset
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Remove stale SARIF
+        run: rm -f "$GITHUB_WORKSPACE/agent-audit-results.sarif"
+      - id: action
+        uses: .
+        with:
+          path: tests/fixtures/vulnerable-project
+          fail-on: none
+          update-feeds: 'false'
+          write-sarif: 'false'
+      - name: Assert sarif-file unset and no SARIF in workspace
+        env:
+          SARIF: ${{ steps.action.outputs.sarif-file }}
+          FINDINGS: ${{ steps.action.outputs.findings-count }}
+          EXIT_CODE: ${{ steps.action.outputs.exit-code }}
+        run: |
+          echo "sarif-file='$SARIF' findings=$FINDINGS exit-code=$EXIT_CODE"
+          if [ -n "$SARIF" ]; then
+            echo "FAIL: expected sarif-file to be unset"
+            exit 1
+          fi
+          if [ -f "$GITHUB_WORKSPACE/agent-audit-results.sarif" ]; then
+            echo "FAIL: SARIF should not be written to the workspace"
+            exit 1
+          fi
+          if [ "$EXIT_CODE" != "0" ]; then
+            echo "FAIL: expected exit-code 0"
+            exit 1
+          fi
+          # counts are still computed from the out-of-workspace report
+          if ! echo "$FINDINGS" | grep -qE '^[0-9]+$' || [ "$FINDINGS" -lt 1 ]; then
+            echo "FAIL: expected findings-count >= 1"
+            exit 1
+          fi
+          echo "PASS"

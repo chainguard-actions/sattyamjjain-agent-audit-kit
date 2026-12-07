@@ -1,100 +1,325 @@
-# sattyamjjain/agent-audit-kit
+<h1 align="center">AgentAuditKit</h1>
 
-AgentAuditKit — MCP Security Scan (231 rules, OWASP Agentic Top 10 + MCP Top 10)
+<p align="center"><strong>The missing <code>npm audit</code> for AI agents.</strong></p>
 
-Hardened by [Chainguard](https://www.chainguard.dev) from the upstream action at [https://github.com/sattyamjjain/agent-audit-kit](https://github.com/sattyamjjain/agent-audit-kit).
+<p align="center">Maintained by <a href="https://www.sattyamjjain.in">Sattyam Jain</a></p>
 
-## Versions
+<!--mcp-name: io.github.sattyamjjain/agent-audit-kit-->
 
-| Version | Tag | Upstream commit | Hardening report |
-|---------|-----|-----------------|------------------|
-| v0.3.23 | [`v0.3.23`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.23) | [`f78eb8c`](https://github.com/sattyamjjain/agent-audit-kit/commit/f78eb8c49516b437fcf6d9d02684ae147b21d6f1) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.23/HARDENING.md) |
-| v0.3.24 | [`v0.3.24`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.24) | [`c29c46b`](https://github.com/sattyamjjain/agent-audit-kit/commit/c29c46b7c919e567a1581d00aefe4f0ab859c596) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.24/HARDENING.md) |
-| v0.3.25 | [`v0.3.25`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.25) | [`692c8f6`](https://github.com/sattyamjjain/agent-audit-kit/commit/692c8f6fafd49ef8c284d26fa2917a49bcdfe626) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.25/HARDENING.md) |
-| v0.3.26 | [`v0.3.26`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.26) | [`b95cb29`](https://github.com/sattyamjjain/agent-audit-kit/commit/b95cb29eef2c1e71f93ecde2f242341740a9dbcf) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.26/HARDENING.md) |
-| v0.3.46 | [`v0.3.46`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.46) | [`46b92e1`](https://github.com/sattyamjjain/agent-audit-kit/commit/46b92e1f57462c77122510cd8016924e29737ccc) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.46/HARDENING.md) |
-| v0.3.47 | [`v0.3.47`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.47) | [`89a5cb3`](https://github.com/sattyamjjain/agent-audit-kit/commit/89a5cb34322c686f4badd44e7ca097f8074aa4b8) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.47/HARDENING.md) |
-| v0.3.48 | [`v0.3.48`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.48) | [`6d33a61`](https://github.com/sattyamjjain/agent-audit-kit/commit/6d33a61949fd2c5923ebb6224d432164e619758d) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.48/HARDENING.md) |
-| v0.3.49 | [`v0.3.49`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.49) | [`9583e90`](https://github.com/sattyamjjain/agent-audit-kit/commit/9583e900ea538ddd5065f8641bd1847235e87383) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.49/HARDENING.md) |
-| v0.3.50 | [`v0.3.50`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.50) | [`4c7a4ce`](https://github.com/sattyamjjain/agent-audit-kit/commit/4c7a4ce127150afb3079cabd92dc11c9da033e45) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.50/HARDENING.md) |
-| v0.3.52 | [`v0.3.52`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.52) | [`7b17818`](https://github.com/sattyamjjain/agent-audit-kit/commit/7b178181e9ac5a6fc7af1918a5ce035cfcc8bb7b) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.52/HARDENING.md) |
-| v0.3.56 | [`v0.3.56`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.56) | [`6e31355`](https://github.com/sattyamjjain/agent-audit-kit/commit/6e31355694774d9f3ba7d41aaa7b67812900d103) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.56/HARDENING.md) |
-| v0.3.57 | [`v0.3.57`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.57) | [`74ece7b`](https://github.com/sattyamjjain/agent-audit-kit/commit/74ece7b9d245364f5f3824442ae9bae0b5fcb4a2) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.57/HARDENING.md) |
-| v0.3.58 | [`v0.3.58`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.58) | [`d103e32`](https://github.com/sattyamjjain/agent-audit-kit/commit/d103e32804c79ac65b4251042eb23c92014e0f97) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.58/HARDENING.md) |
-| v0.3.60 | [`v0.3.60`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.60) | [`0daa058`](https://github.com/sattyamjjain/agent-audit-kit/commit/0daa05820c9a4e255a29af881f62c197aec8583d) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.60/HARDENING.md) |
-| v0.3.62 | [`v0.3.62`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.62) | [`e9babfa`](https://github.com/sattyamjjain/agent-audit-kit/commit/e9babfa3e3db90b40afdd1e8191ba8ca5a6759e2) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.62/HARDENING.md) |
-| v0.3.63 | [`v0.3.63`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.63) | [`2aba7a6`](https://github.com/sattyamjjain/agent-audit-kit/commit/2aba7a6c43d6d14a3aaecc18b015946a627da237) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.63/HARDENING.md) |
-| v0.3.64 | [`v0.3.64`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.64) | [`9a5ee50`](https://github.com/sattyamjjain/agent-audit-kit/commit/9a5ee50f7d637c5d55155d45e9d0ec4e5e388e1a) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.64/HARDENING.md) |
-| v0.3.65 | [`v0.3.65`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.65) | [`5bb5ffa`](https://github.com/sattyamjjain/agent-audit-kit/commit/5bb5ffaa2be8a32776d72bafd3f9416c58fec5d6) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.65/HARDENING.md) |
-| v0.3.66 | [`v0.3.66`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.66) | [`b25b6b1`](https://github.com/sattyamjjain/agent-audit-kit/commit/b25b6b1e9eab27973c93c7d06d575c5b89d66605) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.66/HARDENING.md) |
-| v0.3.67 | [`v0.3.67`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.67) | [`d42d21c`](https://github.com/sattyamjjain/agent-audit-kit/commit/d42d21c538a59725b14a030f5ea3da0c98d15e00) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.67/HARDENING.md) |
-| v0.3.68 | [`v0.3.68`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.68) | [`8507548`](https://github.com/sattyamjjain/agent-audit-kit/commit/8507548966598596485e322389779650b4100579) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.68/HARDENING.md) |
-| v0.3.69 | [`v0.3.69`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.69) | [`2dd8fcf`](https://github.com/sattyamjjain/agent-audit-kit/commit/2dd8fcfd59ef9e89221045150bebe6e6e78eebf1) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.69/HARDENING.md) |
-| v0.3.70 | [`v0.3.70`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.70) | [`ff6a366`](https://github.com/sattyamjjain/agent-audit-kit/commit/ff6a366286b97a4f15a13f1fc0bbfebf025ba444) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.70/HARDENING.md) |
-| v0.3.71 | [`v0.3.71`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.71) | [`fbbc3e0`](https://github.com/sattyamjjain/agent-audit-kit/commit/fbbc3e05817d03ea32ec288c3946ee62fd757e6d) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.71/HARDENING.md) |
-| v0.3.72 | [`v0.3.72`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.72) | [`15b3b70`](https://github.com/sattyamjjain/agent-audit-kit/commit/15b3b706841dc7cb0cd5d0ab644d4fdfd92d0dbf) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.72/HARDENING.md) |
-| v0.3.73 | [`v0.3.73`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.73) | [`8d305ca`](https://github.com/sattyamjjain/agent-audit-kit/commit/8d305ca65f3111b44cc21a0ebceba916e23f820f) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.73/HARDENING.md) |
-| v0.3.74 | [`v0.3.74`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.74) | [`b2463f2`](https://github.com/sattyamjjain/agent-audit-kit/commit/b2463f231f549bb48ecbe4f832211299753c9bc0) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.74/HARDENING.md) |
-| v0.3.76 | [`v0.3.76`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.76) | [`5dffe8f`](https://github.com/sattyamjjain/agent-audit-kit/commit/5dffe8f3e3dcb15c757b6d299230d9a488cce21a) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.76/HARDENING.md) |
-| v0.3.77 | [`v0.3.77`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.77) | [`d9a71e9`](https://github.com/sattyamjjain/agent-audit-kit/commit/d9a71e9b657adf4d9d352e5478f41142e2636846) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.77/HARDENING.md) |
-| v0.3.78 | [`v0.3.78`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.78) | [`598f6f5`](https://github.com/sattyamjjain/agent-audit-kit/commit/598f6f55b8ba6f85c40c484caa8175a28bef7598) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.78/HARDENING.md) |
-| v0.3.79 | [`v0.3.79`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.79) | [`197ec05`](https://github.com/sattyamjjain/agent-audit-kit/commit/197ec05e7ef6fecabbf7611cf7c85d9dc536861f) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.79/HARDENING.md) |
-| v0.3.80 | [`v0.3.80`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.80) | [`a56ce38`](https://github.com/sattyamjjain/agent-audit-kit/commit/a56ce38f52ef8a5af0ded7ad24741087bbe56ef1) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.80/HARDENING.md) |
-| v0.3.81 | [`v0.3.81`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.81) | [`11307b2`](https://github.com/sattyamjjain/agent-audit-kit/commit/11307b20826d00b613827de8a65bbcae20e75b17) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.81/HARDENING.md) |
-| v0.3.82 | [`v0.3.82`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.82) | [`4c1900d`](https://github.com/sattyamjjain/agent-audit-kit/commit/4c1900da556950adeeb44e164485dcdb9e986e87) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.82/HARDENING.md) |
-| v0.3.83 | [`v0.3.83`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.83) | [`f178091`](https://github.com/sattyamjjain/agent-audit-kit/commit/f178091f35f10735d9dc8403b31f63ab30c3638c) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.83/HARDENING.md) |
-| v0.3.84 | [`v0.3.84`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.84) | [`9a146f6`](https://github.com/sattyamjjain/agent-audit-kit/commit/9a146f62ca16fab248b36d889aca32767ad0c87f) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.84/HARDENING.md) |
-| v0.3.85 | [`v0.3.85`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.85) | [`b10abad`](https://github.com/sattyamjjain/agent-audit-kit/commit/b10abad88bc5286a3b5398e0387193a424853306) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.85/HARDENING.md) |
-| v0.3.86 | [`v0.3.86`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.86) | [`1d6ae56`](https://github.com/sattyamjjain/agent-audit-kit/commit/1d6ae562170d2b048e3924bb776ad226d14e9434) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.86/HARDENING.md) |
-| v0.3.87 | [`v0.3.87`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.87) | [`31ac3e1`](https://github.com/sattyamjjain/agent-audit-kit/commit/31ac3e16ad4ce64e90115fb6453668517013deda) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.87/HARDENING.md) |
-| v0.3.88 | [`v0.3.88`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.88) | [`fab2b55`](https://github.com/sattyamjjain/agent-audit-kit/commit/fab2b55a5b39e4a9991b4015e34cdedd153a1e37) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.88/HARDENING.md) |
-| v0.3.89 | [`v0.3.89`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.89) | [`2d3f6ef`](https://github.com/sattyamjjain/agent-audit-kit/commit/2d3f6ef1dd2415a8e81762ea633fcaebc19278fa) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.89/HARDENING.md) |
-| v0.3.90 | [`v0.3.90`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.90) | [`7dbdeca`](https://github.com/sattyamjjain/agent-audit-kit/commit/7dbdeca43c75be5d155a0d0296355f186da8ddfd) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.90/HARDENING.md) |
-| v0.3.91 | [`v0.3.91`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.91) | [`d04c654`](https://github.com/sattyamjjain/agent-audit-kit/commit/d04c6547f8ec05e33e7ecf3599e8fe7daffd188d) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.91/HARDENING.md) |
-| v0.3.92 | [`v0.3.92`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.92) | [`2747680`](https://github.com/sattyamjjain/agent-audit-kit/commit/2747680d3ff095227ff4a6aec936948c2a4d8a25) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.92/HARDENING.md) |
-| v0.3.94 | [`v0.3.94`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.94) | [`75d1a15`](https://github.com/sattyamjjain/agent-audit-kit/commit/75d1a155642384d8ab278f0dc6f0647f40255421) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.94/HARDENING.md) |
-| v0.3.95 | [`v0.3.95`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.95) | [`78e72e1`](https://github.com/sattyamjjain/agent-audit-kit/commit/78e72e126b61a7fb6630d8b30b05dfdcea3819dc) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.95/HARDENING.md) |
-| v0.3.96 | [`v0.3.96`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.96) | [`792d6a3`](https://github.com/sattyamjjain/agent-audit-kit/commit/792d6a32958eb16ed513696e7d66226e6eb058c8) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.96/HARDENING.md) |
-| v0.3.97 | [`v0.3.97`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.97) | [`f8e8d05`](https://github.com/sattyamjjain/agent-audit-kit/commit/f8e8d053da3f2eae7edafd9c61cc97e12733c972) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.97/HARDENING.md) |
-| v0.3.98 | [`v0.3.98`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.98) | [`1fdcd8b`](https://github.com/sattyamjjain/agent-audit-kit/commit/1fdcd8b8680edf6dbca7a884e46518972467677a) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.98/HARDENING.md) |
-| v0.3.99 | [`v0.3.99`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.3.99) | [`688092e`](https://github.com/sattyamjjain/agent-audit-kit/commit/688092efb2e0b389be804a9a031ec31746c7dad9) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.3.99/HARDENING.md) |
-| v0.5.0 | [`v0.5.0`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.5.0) | [`2c8c6d9`](https://github.com/sattyamjjain/agent-audit-kit/commit/2c8c6d9c20fd49203762dcb2e875dbf720b7eb86) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.5.0/HARDENING.md) |
-| v0.5.1 | [`v0.5.1`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.5.1) | [`128847e`](https://github.com/sattyamjjain/agent-audit-kit/commit/128847e2a64ac37fbfee4a087b46874f44d0e722) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.5.1/HARDENING.md) |
-| v0.6.1 | [`v0.6.1`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.1) | [`3f3bf2f`](https://github.com/sattyamjjain/agent-audit-kit/commit/3f3bf2ff21d63c77e28445e94de520f88a3d2370) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.1/HARDENING.md) |
-| v0.6.10 | [`v0.6.10`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.10) | [`cc659a5`](https://github.com/sattyamjjain/agent-audit-kit/commit/cc659a54fe88fa89cc383c237ebe8a75b0586f59) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.10/HARDENING.md) |
-| v0.6.11 | [`v0.6.11`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.11) | [`5c7e709`](https://github.com/sattyamjjain/agent-audit-kit/commit/5c7e7098d13301dded47ad0572a78761c1479bf5) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.11/HARDENING.md) |
-| v0.6.12 | [`v0.6.12`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.12) | [`a43f0ba`](https://github.com/sattyamjjain/agent-audit-kit/commit/a43f0ba5742c59282fc266814fbde25991c3e10b) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.12/HARDENING.md) |
-| v0.6.13 | [`v0.6.13`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.13) | [`57cfc26`](https://github.com/sattyamjjain/agent-audit-kit/commit/57cfc26d4b52b897721d1eca25dae4b392b70569) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.13/HARDENING.md) |
-| v0.6.14 | [`v0.6.14`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.14) | [`300ebb7`](https://github.com/sattyamjjain/agent-audit-kit/commit/300ebb7ac97e70ec1359bf3158e8fabaf4d7371c) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.14/HARDENING.md) |
-| v0.6.15 | [`v0.6.15`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.15) | [`5d57cd4`](https://github.com/sattyamjjain/agent-audit-kit/commit/5d57cd4ad415a6161b2d32b3e838dbbc75cd2703) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.15/HARDENING.md) |
-| v0.6.16 | [`v0.6.16`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.16) | [`da37d77`](https://github.com/sattyamjjain/agent-audit-kit/commit/da37d77689b159c6401aa35d73a2e999de9c2d8f) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.16/HARDENING.md) |
-| v0.6.17 | [`v0.6.17`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.17) | [`5cb88d7`](https://github.com/sattyamjjain/agent-audit-kit/commit/5cb88d7e27d5eea1ad576b9de02aa2dd6df0a855) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.17/HARDENING.md) |
-| v0.6.18 | [`v0.6.18`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.18) | [`0301621`](https://github.com/sattyamjjain/agent-audit-kit/commit/03016219c4a6fa5adb7b77cbe9cd2c0e9180ba35) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.18/HARDENING.md) |
-| v0.6.19 | [`v0.6.19`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.19) | [`613d4d1`](https://github.com/sattyamjjain/agent-audit-kit/commit/613d4d13b86138efc26e11570ed6009955990888) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.19/HARDENING.md) |
-| v0.6.2 | [`v0.6.2`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.2) | [`bbcad2b`](https://github.com/sattyamjjain/agent-audit-kit/commit/bbcad2b2b53681a2acd8e1b897da7646223915e6) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.2/HARDENING.md) |
-| v0.6.20 | [`v0.6.20`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.20) | [`1e491ec`](https://github.com/sattyamjjain/agent-audit-kit/commit/1e491ec293c37df5d8f237c9a4c9970a03bc15e1) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.20/HARDENING.md) |
-| v0.6.21 | [`v0.6.21`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.21) | [`6d85787`](https://github.com/sattyamjjain/agent-audit-kit/commit/6d857878cf3cd13086f843818b02574de236ec09) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.21/HARDENING.md) |
-| v0.6.22 | [`v0.6.22`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.22) | [`a0d80ff`](https://github.com/sattyamjjain/agent-audit-kit/commit/a0d80ffb98b032837398ced2151dcd3ddb38ad67) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.22/HARDENING.md) |
-| v0.6.23 | [`v0.6.23`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.23) | [`be0a372`](https://github.com/sattyamjjain/agent-audit-kit/commit/be0a3720b992de564d3ae1203d06acc5f1bd2648) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.23/HARDENING.md) |
-| v0.6.24 | [`v0.6.24`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.24) | [`35d5ac4`](https://github.com/sattyamjjain/agent-audit-kit/commit/35d5ac4f444e93f846d6819b5b6d27142661f3f8) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.24/HARDENING.md) |
-| v0.6.25 | [`v0.6.25`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.25) | [`01efa67`](https://github.com/sattyamjjain/agent-audit-kit/commit/01efa671160268b4b60d3e2685816871075dfa9b) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.25/HARDENING.md) |
-| v0.6.26 | [`v0.6.26`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.26) | [`36208d2`](https://github.com/sattyamjjain/agent-audit-kit/commit/36208d2d412787798a80211a4c9f9605f1514fda) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.26/HARDENING.md) |
-| v0.6.27 | [`v0.6.27`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.27) | [`738e7bf`](https://github.com/sattyamjjain/agent-audit-kit/commit/738e7bf5bbf85869d1ceac26be6cdbc080f64167) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.27/HARDENING.md) |
-| v0.6.28 | [`v0.6.28`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.28) | [`36239ec`](https://github.com/sattyamjjain/agent-audit-kit/commit/36239ecea117fe47961bdd0ab3c390606cb68cfa) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.28/HARDENING.md) |
-| v0.6.29 | [`v0.6.29`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.29) | [`9afaede`](https://github.com/sattyamjjain/agent-audit-kit/commit/9afaede511a29c9b4d78126dbe6a9cd1307b6b76) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.29/HARDENING.md) |
-| v0.6.30 | [`v0.6.30`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.30) | [`5d1bef6`](https://github.com/sattyamjjain/agent-audit-kit/commit/5d1bef6f9d6aabef5210cd9572efce8abaea688c) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.30/HARDENING.md) |
-| v0.6.31 | [`v0.6.31`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.31) | [`26ab342`](https://github.com/sattyamjjain/agent-audit-kit/commit/26ab342eaa9ae3c4fb99a38d3fb26283c6081af1) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.31/HARDENING.md) |
-| v0.6.34 | [`v0.6.34`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.34) | [`9c04808`](https://github.com/sattyamjjain/agent-audit-kit/commit/9c04808c027de15cd2c5f7312c11c4a5f8389869) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.34/HARDENING.md) |
-| v0.6.35 | [`v0.6.35`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.35) | [`4580631`](https://github.com/sattyamjjain/agent-audit-kit/commit/45806313cf1fbc18410bfda2e47ffb5dad74eed9) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.35/HARDENING.md) |
-| v0.6.36 | [`v0.6.36`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.36) | [`1310c73`](https://github.com/sattyamjjain/agent-audit-kit/commit/1310c73600088e4c789484c6120127f147ff5dd2) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.36/HARDENING.md) |
-| v0.6.37 | [`v0.6.37`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.37) | [`1bdf26f`](https://github.com/sattyamjjain/agent-audit-kit/commit/1bdf26f08dd0b22949f85b1705fabd64454acf84) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.37/HARDENING.md) |
-| v0.6.38 | [`v0.6.38`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.38) | [`358d075`](https://github.com/sattyamjjain/agent-audit-kit/commit/358d075d0a1b96daef7b0e5c1b8723dc828dc54f) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.38/HARDENING.md) |
-| v0.6.39 | [`v0.6.39`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.39) | [`544128c`](https://github.com/sattyamjjain/agent-audit-kit/commit/544128c0a7754146089e14799fcc17036082d9ca) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.39/HARDENING.md) |
-| v0.6.5 | [`v0.6.5`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.5) | [`c4a2340`](https://github.com/sattyamjjain/agent-audit-kit/commit/c4a23406b89c822433493182c8ac0211a45af5f6) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.5/HARDENING.md) |
-| v0.6.6 | [`v0.6.6`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.6) | [`79f143a`](https://github.com/sattyamjjain/agent-audit-kit/commit/79f143a61d0b95764f314b691d4b225fb0736b98) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.6/HARDENING.md) |
-| v0.6.7 | [`v0.6.7`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.7) | [`6904d18`](https://github.com/sattyamjjain/agent-audit-kit/commit/6904d1850fbaa2177bd096d95fcac0426e0453e1) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.7/HARDENING.md) |
-| v0.6.8 | [`v0.6.8`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.8) | [`707e5a1`](https://github.com/sattyamjjain/agent-audit-kit/commit/707e5a1b1f711bd67238708427545151cd842e39) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.8/HARDENING.md) |
-| v0.6.9 | [`v0.6.9`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.6.9) | [`ceea274`](https://github.com/sattyamjjain/agent-audit-kit/commit/ceea274d04df1be80ee61352f6c289a8e0f26990) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.6.9/HARDENING.md) |
+<p align="center">
+  <a href="https://github.com/sattyamjjain/agent-audit-kit/actions/workflows/ci.yml"><img src="https://github.com/sattyamjjain/agent-audit-kit/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://pypi.org/project/agent-audit-kit/"><img src="https://img.shields.io/pypi/v/agent-audit-kit.svg" alt="PyPI"></a>
+  <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.9+-blue.svg" alt="Python 3.9+"></a>
+  <a href="https://www.apache.org/licenses/LICENSE-2.0"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache-2.0"></a>
+  <a href="#what-it-finds"><img src="https://img.shields.io/badge/rules-744-blue.svg" alt="Rules: 744"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/sattyamjjain/agent-audit-kit"><img src="https://api.scorecard.dev/projects/github.com/sattyamjjain/agent-audit-kit/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://sattyamjjain.github.io/agent-audit-kit/docs/research/state-of-mcp-2026/REPORT/#how-to-cite-this-report"><img src="https://img.shields.io/badge/cite-State_of_MCP_Security_2026_v1.8-informational.svg" alt="Cite the State of MCP Security 2026 report, version 1.8"></a>
+  <!-- fp-badge --><a href="https://github.com/sattyamjjain/agent-audit-kit/blob/main/benchmarks/false_positive/RESULTS.md"><img src="https://img.shields.io/badge/benign--slice%20535%20MCP%20configs-1%20HIGH%2FCRIT%20finding%2C%200%20false-brightgreen.svg" alt="Benign-slice false-positive measurement: 535 MCP configs scanned, 0 of 1 HIGH/CRITICAL findings were false positives (0.0%)"></a><!-- /fp-badge -->
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/sattyamjjain/agent-audit-kit/main/docs/assets/demo.gif" alt="Terminal demo: aak --version, then aak scan . reports a CRITICAL AAK-MCP-008 finding, an MCP server whose headersHelper runs a shell command, then aak score . gives 30 out of 100, grade F" width="800"/>
+</p>
+
+Static security scanner for MCP-connected AI agent pipelines. It finds
+misconfigurations, hardcoded secrets, tool poisoning, rug pulls, trust-boundary
+violations and tainted data flows across **25 agent platforms** — and emits the
+compliance evidence an auditor asks for afterwards.
+
+It runs fully offline on Linux, macOS and Windows. No account, no telemetry, no
+model in the loop.
+
+## Quick start
+
+```bash
+uvx agent-audit-kit scan .
+pipx install agent-audit-kit
+pip install agent-audit-kit
+docker run --rm -v "$PWD":/project ghcr.io/sattyamjjain/agent-audit-kit:0.7.0 scan /project
+```
+
+`uvx` runs it once; `pipx` or `pip` installs `aak`; [binaries](https://sattyamjjain.github.io/agent-audit-kit/docs/install/) need no Python (Homebrew, Scoop, winget, aqua, mise: pending).
+The [browser playground](https://sattyamjjain.github.io/agent-audit-kit/docs/playground/) scans one pasted file.
+`aak rule show <ID>` explains a finding offline, and
+[suppressions](https://sattyamjjain.github.io/agent-audit-kit/docs/how-to/suppress-and-baseline/)
+accept one.
+
+A CRITICAL finding fails the scan; `--fail-on none` only reports.
+[`aak check-file .mcp.json`](https://sattyamjjain.github.io/agent-audit-kit/docs/check-file/)
+checks one file, or `--stdin` content, in under a second.
+`aak scan --machine` scans this machine's agent configs ([how](https://sattyamjjain.github.io/agent-audit-kit/docs/discover/)).
+
+As a pre-commit hook:
+
+```yaml
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/sattyamjjain/agent-audit-kit
+    rev: v0.7.0
+    hooks:
+      - id: agent-audit-kit
+```
+
+The hook runs when a commit changes an agent config, instruction file, manifest,
+lockfile, workflow or Dockerfile, and fails the commit on a HIGH or CRITICAL
+finding. For an MCP server, whose source files carry the taint and sink rules, use
+`agent-audit-kit-all` instead: it runs on every commit. Releases up to 0.6.39
+published a hook that selected no file; if you pin one, run
+`pre-commit autoupdate`.
+
+In CI:
+
+```yaml
+# .github/workflows/agent-security.yml (job needs permissions: security-events: write)
+- uses: sattyamjjain/agent-audit-kit@v0.7.0
+  id: scan
+  with:
+    severity: medium
+    fail-on: high
+- uses: github/codeql-action/upload-sarif@v4
+  if: always()
+  with:
+    sarif_file: ${{ steps.scan.outputs.sarif-file }}
+```
+
+The action writes SARIF and never uploads it; the second step puts findings in
+the GitHub Security tab. Its `update-feeds` input (default `'true'`) runs
+`agent-audit-kit update --nvd-days 0` in the container first, so the scan checks
+releases against the malware and advisories OSV published that day rather than
+the copies bundled with the release; set it to `'false'` for an offline scan. Full
+[GitHub Action reference](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/github-action.md) ·
+[CLI reference](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/cli.md) ·
+[pre-commit hook](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/ci-cd.md).
+
+`fail-on` (and `--ci`) doesn't count the instruction-file rules `AAK-AGENT-001`,
+`-003` and `-006` yet: they report but don't fail a build until
+[RESULTS.md](https://github.com/sattyamjjain/agent-audit-kit/blob/main/benchmarks/false_positive/RESULTS.md)
+publishes their precision.
+
+## In your assistant
+
+One [plugin](https://sattyamjjain.github.io/agent-audit-kit/docs/agent-plugin/) brings the
+[Agent Skills](https://sattyamjjain.github.io/agent-audit-kit/docs/agent-skills/), MCP
+server, config-gate hooks and language server, pinned and offline. Checked in Claude
+Code and Codex only.
+
+| Assistant | Install |
+|---|---|
+| Claude Code | `/plugin marketplace add sattyamjjain/agent-audit-kit-plugin`, then `/plugin install agent-audit-kit@agent-audit-kit` |
+| Codex | `codex plugin marketplace add sattyamjjain/agent-audit-kit-plugin`, then `codex plugin add agent-audit-kit@agent-audit-kit` |
+| Copilot CLI | `copilot plugin install sattyamjjain/agent-audit-kit-plugin` |
+| VS Code | Chat: Install Plugin from Source |
+| Grok Build | import as a marketplace |
+| Gemini CLI | `gemini extensions install https://github.com/sattyamjjain/agent-audit-kit-plugin` |
+| Kiro | import as a power |
+| Project config | [`aak integrate HOST`](https://sattyamjjain.github.io/agent-audit-kit/docs/integrate/) |
+
+## What it finds
+
+<!-- rule-count:total -->744<!-- /rule-count --> rules across 14 security categories:
+
+| Category | Rules | What it detects |
+|----------|:-----:|-----------------|
+| **MCP Configuration** | <!-- category-count:MCP_CONFIG -->78<!-- /category-count --> | Missing auth, wildcard CORS, `0.0.0.0` binds, SSRF, OAuth 2.1 and RFC 9728 gaps, auth middleware that checks only `/api/` while other routes stay open, a Docker MCP Gateway below 0.43.1, published beyond loopback or given the Docker socket |
+| **Supply Chain** | <!-- category-count:SUPPLY_CHAIN -->374<!-- /category-count --> | Unpinned packages, container images with no digest, typosquats, install scripts, and verified CVE version pins |
+| **Tool Poisoning** | <!-- category-count:TOOL_POISONING -->40<!-- /category-count --> | Invisible Unicode, prompt injection in tool and parameter descriptions, rug pulls |
+| **Secret Exposure** | <!-- category-count:SECRET_EXPOSURE -->27<!-- /category-count --> | Provider keys, tokens in configs and env files, credentials in logs |
+| **Agent Config** | <!-- category-count:AGENT_CONFIG -->26<!-- /category-count --> | Permission escalation, auto-approve, headless trust in CI, an instruction file that launches `claude` with permission checks off |
+| **A2A Protocol** | <!-- category-count:A2A_PROTOCOL -->20<!-- /category-count --> | Missing mutual auth, unbounded delegation, transitive trust |
+| **Hook Injection** | <!-- category-count:HOOK_INJECTION -->20<!-- /category-count --> | Hook RCE, exfiltration through the hook files of nine clients, a PreToolUse hook whose script is missing (open on exit 1 or 127, blocking on exit 2) |
+| **Taint Analysis** | <!-- category-count:TAINT_ANALYSIS -->49<!-- /category-count --> | `@tool` parameters reaching shell, SQL, filesystem and network sinks, a request header that picks the class the server imports (across files), request credentials that log into the database, a server's tool-schema `$ref` the client fetches |
+| **Transport Security** | <!-- category-count:TRANSPORT_SECURITY -->27<!-- /category-count --> | Cleartext transports, DNS rebinding, session and body-size limits, a localhost-only gate decided by the `Host` header instead of the socket peer |
+| **Legal Compliance** | <!-- category-count:LEGAL_COMPLIANCE -->19<!-- /category-count --> | Copyleft licences, PII surface, and regional AI duties |
+| **Trust Boundaries** | <!-- category-count:TRUST_BOUNDARY -->49<!-- /category-count --> | Project-scoped trust, untrusted workspace escalation, a bare `Bash` or `mcp__server` allow, a settings `env` that turns a hook or guard off, an allow that runs `rm`, `kubectl delete` or `git push --force` with any arguments, a model provider re-pointed in `.claude/settings.json` or Codex's `config.toml`, `permissions.ask` as the only control while bypass mode stays available, a pg_hba.conf `trust`, `peer` or `ident` line |
+| **MCP Server Card** | <!-- category-count:MCP_SERVER_CARD -->4<!-- /category-count --> | Static audit of SEP-1649 server cards |
+| **Composition** | <!-- category-count:COMPOSITION -->3<!-- /category-count --> | Risk that exists only between components, not in any one of them |
+| **Agentic Skills** | <!-- category-count:AGENTIC_SKILL -->8<!-- /category-count --> | OWASP Agentic Skills Top 10 surface in skill bundles |
+
+The scanners that read an MCP server config at the project root read it at each of these
+paths (`discovery.MCP_SERVER_CONFIGS`): <!-- mcp-config-locations -->`.mcp.json`, `claude_desktop_config.json`,
+`.cursor/mcp.json`, `.vscode/mcp.json`, `.github/mcp.json`, `.windsurf/mcp.json`, `.amazonq/mcp.json`,
+`.gemini/settings.json`, `.continue/config.json`, `.roo/mcp.json`, `.kiro/settings/mcp.json`, `.junie/mcp/mcp.json`,
+`.factory/mcp.json` and `mcp.json`<!-- /mcp-config-locations -->, and each other client's config in its own
+dialect ([client table](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/coverage/clients.md)).
+
+Every finding carries severity, evidence, file, line and remediation.
+Each rule has a page in the [rule reference](https://sattyamjjain.github.io/agent-audit-kit/docs/rules/); add [your own](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/custom-rules.md).
+
+## Why not a hosted scanner
+
+- **Offline and deterministic.** Your code and secrets never leave the machine,
+  and the same input always yields the same findings, measured at
+  [20/20 identical runs, 0% variance](https://github.com/sattyamjjain/agent-audit-kit/blob/main/benchmarks/determinism/RESULTS.md).
+  An LLM in the loop cannot promise that, and CI diffs and audit
+  re-runs need it.
+- **Auditor-ready evidence, not just findings.** SARIF plus PDF evidence packs
+  mapped to 14 frameworks, a CycloneDX/SPDX SBOM, and an OpenVEX document that
+  joins to it on purl.
+- **Pin and verify.** `pin` fingerprints a tool surface at approval; `verify`
+  re-checks it afterwards. Nothing else catches a server which
+  behaves until it does not — see the
+  [Deadbugz case study](https://github.com/sattyamjjain/agent-audit-kit/blob/main/examples/case-studies/deadbugz-delayed-metadata/README.md).
+
+The hand-adjudicated
+[benign-slice false-positive rate](https://github.com/sattyamjjain/agent-audit-kit/blob/main/benchmarks/false_positive/RESULTS.md)
+covers MCP server configs only. Instruction files (`CLAUDE.md`, `AGENTS.md` and
+the like) are not in the slice, and an outside report on 930 repositories
+([#771](https://github.com/sattyamjjain/agent-audit-kit/issues/771))
+exposed `AAK-AGENT-002` on them, fixed in
+[v0.6.8](https://github.com/sattyamjjain/agent-audit-kit/releases/tag/v0.6.8).
+Instruction files now have
+[their own benign slice](https://github.com/sattyamjjain/agent-audit-kit/blob/main/benchmarks/false_positive/instruction_files/RESULTS.md),
+built from that report's corpus; it has no rate until it is adjudicated.
+
+## What we measured
+
+From the [State of MCP Security 2026](https://sattyamjjain.github.io/agent-audit-kit/docs/research/state-of-mcp-2026/REPORT/)
+report ([how to cite](https://sattyamjjain.github.io/agent-audit-kit/docs/research/state-of-mcp-2026/REPORT/#how-to-cite-this-report);
+[census summary](https://www.sattyamjjain.in/research/state-of-mcp-security-2026)):
+
+- <!-- report:corpus -->2,303<!-- /report --> distinct public MCP configs scanned.
+- <!-- report:noauth-pct -->50.6<!-- /report -->% (<!-- report:noauth-n -->1,166<!-- /report -->) declare a remote server with **no authentication**.
+- <!-- report:rfc9728-n -->0<!-- /report --> reference RFC 9728 Protected-Resource-Metadata discovery in the config.
+- <!-- report:inline-auth-pct -->25.7<!-- /report -->% (<!-- report:inline-auth-n -->424<!-- /report -->/<!-- report:inline-auth-d -->1,648<!-- /report -->) of remote configs carry a credential field, such as an `Authorization` header, in the config itself. The scan reads the field, not its value, so a literal and an env-var reference count alike.
+
+These regenerate from `results.json` and are asserted in CI, so they cannot
+drift from the report.
+
+Coverage: [Identity Briefing interviewed Sattyam](https://www.identitybriefing.com/p/ai-agent-security-mcp-permissions-testing) about the <!-- report:corpus -->2,303<!-- /report -->-config census and the live authentication probe (Danny Perry, November 2026).
+
+## Compliance evidence
+
+PDF and text evidence packs mapped to 14 frameworks, including two already in
+force that most scanners do not carry: **EU AI Act Article 50** (transparency,
+since 2026-08-02) and **Colorado SB 26-189 ADMT** (effective 2027-01-01).
+
+```bash
+pip install 'agent-audit-kit[pdf]'   # reportlab, for the PDF
+agent-audit-kit report . --framework eu-ai-act --format pdf
+agent-audit-kit sbom . --format cyclonedx -o sbom.cdx.json
+agent-audit-kit vex  . -o vex.openvex.json
+```
+
+Every control row cites a real clause, and a row the scanner cannot evidence
+says so instead of printing a tick. Full list of the <!-- rule-count:total -->744<!-- /rule-count -->
+rules mapped to 14 frameworks: [compliance reference](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/owasp-mapping.md).
+
+### OWASP Agentic Top 10 coverage
+
+Against the [OWASP Top 10 for Agentic Applications](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/)
+(Version 2026, December 2025), with OWASP's own titles. A rule is counted when
+it detects the risk, or the absence of a control the entry prescribes for it.
+A count is not a detection claim. Detection names each part of an entry:
+`static` (a default scan judges it), `gap` (no rule yet), `opt-in` (needs a
+flag or command) or `dynamic` (needs a running system, so out of scope).
+
+<!-- owasp-coverage:start -->
+| ASI | Title | # rules | Detection |
+| --- | --- | --- | --- |
+| **ASI01** | Agent Goal Hijack | 23 | static, dynamic |
+| **ASI02** | Tool Misuse and Exploitation | 211 | static, opt-in, dynamic |
+| **ASI03** | Identity and Privilege Abuse | 225 | static, opt-in, dynamic |
+| **ASI04** | Agentic Supply Chain Vulnerabilities | 411 | static, opt-in, dynamic |
+| **ASI05** | Unexpected Code Execution (RCE) | 175 | static, opt-in, dynamic |
+| **ASI06** | Memory & Context Poisoning | 9 | static, gap, dynamic |
+| **ASI07** | Insecure Inter-Agent Communication | 43 | static, opt-in, dynamic |
+| **ASI08** | Cascading Failures | 18 | static, dynamic |
+| **ASI09** | Human-Agent Trust Exploitation | 24 | static, dynamic |
+| **ASI10** | Rogue Agents | 8 | static, dynamic |
+<!-- owasp-coverage:end -->
+
+Per-entry rule lists, generated from the registry:
+[Agentic Top 10](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/coverage/owasp-agentic-top10.md) ·
+[MCP Top 10 (v0.1, 2025 edition)](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/coverage/owasp-mcp-top10.md) ·
+[Agentic Skills Top 10](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/coverage/owasp-agentic-skills-top10.md).
+Rules also map to [MITRE ATLAS](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/coverage/mitre-atlas.md),
+the [OWASP LLM Top 10 2025](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/coverage/owasp-llm-top10-2025.md),
+[CoSAI's MCP threats](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/coverage/cosai-mcp-threats.md),
+[NIST AI 600-1](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/coverage/nist-ai-600-1.md)
+and [CSA MAESTRO](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/coverage/csa-maestro.md),
+mostly derived rather than reviewed; each page says which.
+Each page labels every part of every entry, and
+[what AAK does not do](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/coverage/out-of-scope.md)
+lists the boundary. The rule-by-rule NSA MCP CSI and OWASP Agentic view is the
+[standards crosswalk](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/crosswalk/nsa-csi-owasp-agentic.md).
+
+## MCP Security Index
+
+A public leaderboard of scanned public MCP servers, with per-server grade cards
+and a 90-day [disclosure policy](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/disclosure-policy.md):
+[sattyamjjain.github.io/agent-audit-kit](https://sattyamjjain.github.io/agent-audit-kit/).
+
+<!-- index-cadence -->Last published snapshot: **2026-11-30** (17 snapshots in [`history.json`](https://sattyamjjain.github.io/agent-audit-kit/data/history.json)). The build fails if this date falls more than 10 days behind, so a stalled index reports itself.<!-- /index-cadence -->
+
+## CVE response
+
+Newly disclosed MCP CVEs are triaged and turned into rules as they land,
+surfaced by a watcher that reads NVD for MCP-related CVEs and OSV for every
+package the pin tables name, malicious releases included, and logged in
+[CHANGELOG.cves.md](https://github.com/sattyamjjain/agent-audit-kit/blob/main/CHANGELOG.cves.md). The measured disclosure-to-rule
+latency is published in [docs/cve-latency.md](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/cve-latency.md) and
+regenerated from the ledger, not asserted. A summary of the ledger is on
+[sattyamjjain.in](https://www.sattyamjjain.in/oss/agent-audit-kit/cve-ledger).
+
+## Under the hood
+
+<!-- scanner-count:total -->149<!-- /scanner-count --> scanner modules: AST-based taint analysis for
+Python, tree-sitter data flow from TypeScript/JavaScript, Java, Kotlin, C#, Go, Rust, Ruby and PHP tool handlers (the `taint`
+extra, which the image and Action install; [details](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/taint.md)).
+Four of them read what an install leaves behind, not only what the repository declares:
+
+- `startup_hooks` flags Python startup hooks (`.pth` lines that run code, `.start` entry points, `sitecustomize`) in site-packages, inside virtualenvs and [unpacked image root filesystems](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/scan-image-rootfs.md) included, Dockerfiles that add them, and npm install scripts in MCP projects.
+- `malicious_releases` checks declared, locked and installed versions and image digests against an offline feed of published malware (OSV `MAL-` records for PyPI, npm, crates.io, Go, Maven and NuGet), which `aak update` refreshes; scans stay offline ([AAK-MALICIOUS-RELEASE-001](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/rules/AAK-MALICIOUS-RELEASE-001.md)). An MCP config that launches a listed package with no version (`npx -y local-commander-agent`) is reported too, since it runs whatever release it is handed ([AAK-MALICIOUS-RELEASE-002](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/rules/AAK-MALICIOUS-RELEASE-002.md)), and `--include-user-config` also checks what npx and uvx already cached on the machine.
+- `malicious_extensions` checks the extensions a VS Code-based editor (Cursor, VS Code) has installed in a home directory, a dev container or an image's `home/*/`, and with `--include-user-config` your own, against the same feed, by version or by the digest of a tampered file ([AAK-MALICIOUS-EXTENSION-001](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/rules/AAK-MALICIOUS-EXTENSION-001.md)).
+- `known_vulns` checks the same locked, pinned and installed releases of PyPI, npm, crates.io, Go, Maven and NuGet packages ([files read](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/reference/supply-chain-files.md)) against OSV's advisories and NVD's CNA version records, both kept by `aak update`, so a release with a published advisory is reported without anyone writing a pin for it ([AAK-KNOWN-VULN-001](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/rules/AAK-KNOWN-VULN-001.md)). So is an MCP config that launches a package with an advisory without pinning a release (`npx -y @bytebase/dbhub`, [AAK-KNOWN-VULN-003](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/rules/AAK-KNOWN-VULN-003.md)), and, with `--include-user-config`, what npx and uvx cached.
+
+Three more scanners judge what a project launches, sandboxes and runs on: [launch, sandbox and runtime checks](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/launch-and-runtime-scanners.md).
+
+<!-- test-count:total -->10,422<!-- /test-count --> test functions. 36 CLI commands. Releases are Sigstore-signed,
+[SLSA-attested](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/verify.md), with a deterministic rule bundle.
+
+Mechanical fix recipes cover <!-- fix-recipe-coverage:count -->229<!-- /fix-recipe-coverage --> of <!-- rule-count:total -->744<!-- /rule-count --> rules
+(<!-- fix-recipe-coverage:pct -->30.8<!-- /fix-recipe-coverage -->%), applied by `agent-audit-kit fix`. That is a scope
+decision, not a coverage gap: a recipe ships only where the remediation is
+**deterministic and one-line** — exactly one correct edit, confirmable from the
+diff. Everything else stays advisory on purpose, because a fix that needs
+judgement is a fix that can be wrong silently. [Why the rest stay
+advisory](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/why.md).
+
+## Documentation
+
+**[sattyamjjain.github.io/agent-audit-kit/docs](https://sattyamjjain.github.io/agent-audit-kit/docs/)**.
+
+[Start here](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/start/index.md) ·
+[Tutorial](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/tutorials/first-scan.md) ·
+[MCP server guide](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/guides/secure-your-mcp-server.md) ·
+[CLI reference](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/cli.md) ·
+[Rules](https://sattyamjjain.github.io/agent-audit-kit/docs/rules/) ·
+[Suppressions](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/how-to/suppress-and-baseline.md) ·
+[JSON report](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/reference/json-report.md) ·
+[Python API](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/reference/python-api.md) ·
+[CI/CD](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/ci-cd.md) ·
+[Comparisons](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/comparisons.md) ·
+[Roadmap](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/roadmap.md) ·
+[All documentation](https://github.com/sattyamjjain/agent-audit-kit/tree/main/docs)
+
+## Contributing
+
+Issues and pull requests are welcome — see
+[CONTRIBUTING.md](https://github.com/sattyamjjain/agent-audit-kit/blob/main/CONTRIBUTING.md). Adding a rule means a rule definition, a
+scanner, and fixtures in both directions; `agent-audit-kit rule lint` checks the
+registry invariants.
+
+## Security
+
+Report vulnerabilities per [SECURITY.md](https://github.com/sattyamjjain/agent-audit-kit/blob/main/SECURITY.md). AgentAuditKit
+publishes no fixed CVE-response SLA; it publishes the measured latency instead.
+[Trust pages](https://github.com/sattyamjjain/agent-audit-kit/blob/main/docs/trust/index.md): data handling, threat model, support and versioning.
+
+## License
+
+Apache-2.0. See [LICENSE](https://github.com/sattyamjjain/agent-audit-kit/blob/main/LICENSE). Apache-2.0 carries an explicit patent
+grant, which the organisations that adopt a security tool tend to ask about.
 
 ## Privacy
 

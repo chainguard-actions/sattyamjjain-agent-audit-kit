@@ -1,0 +1,37 @@
+{
+  "name": "acme-market",
+  "plugins": [
+    {
+      "name": "acme-floating",
+      "description": "A plugin",
+      "source": {
+        "source": "github",
+        "repo": "acme/tool"
+      }
+    },
+    {
+      "name": "acme-string",
+      "description": "A plugin",
+      "source": "github:acme/tool@main"
+    },
+    {
+      "name": "acme-dated",
+      "description": "A plugin",
+      "source": {
+        "source": "github",
+        "repo": "acme/tool",
+        "tag": "20260101"
+      }
+    },
+    {
+      "name": "acme-pinned",
+      "description": "A sha that is never checked against the repository",
+      "source": {
+        "source": "github",
+        "repo": "acme/tool",
+        "ref": "main",
+        "sha": "0000000000000000000000000000000000000000"
+      }
+    }
+  ]
+}

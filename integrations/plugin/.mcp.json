@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "agent-audit-kit": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "agent-audit-kit==0.7.0",
+        "mcp",
+        "serve"
+      ]
+    }
+  }
+}

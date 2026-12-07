@@ -1,0 +1,47 @@
+name: Test scan of a vulnerable MCP config reports findings
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Remove stale SARIF
+        run: rm -f "$GITHUB_WORKSPACE/agent-audit-results.sarif"
+      - id: action
+        uses: .
+        with:
+          path: tests/fixtures/vulnerable-project
+          fail-on: none
+          update-feeds: 'false'
+      - name: Assert findings reported and gate not tripped
+        env:
+          FINDINGS: ${{ steps.action.outputs.findings-count }}
+          EXIT_CODE: ${{ steps.action.outputs.exit-code }}
+        run: |
+          echo "findings=$FINDINGS exit-code=$EXIT_CODE"
+          if [ "$EXIT_CODE" != "0" ]; then
+            echo "FAIL: expected exit-code 0 with fail-on none"
+            exit 1
+          fi
+          if ! echo "$FINDINGS" | grep -qE '^[0-9]+$' || [ "$FINDINGS" -lt 1 ]; then
+            echo "FAIL: expected at least one finding"
+            exit 1
+          fi
+          echo "PASS"
+      - name: Assert SARIF contains results
+        run: |
+          F="$GITHUB_WORKSPACE/agent-audit-results.sarif"
+          if [ ! -f "$F" ]; then
+            echo "FAIL: SARIF missing"
+            exit 1
+          fi
+          python3 - "$F" <<'EOF'
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          results = d["runs"][0].get("results", [])
+          ids = sorted({r.get("ruleId") for r in results})
+          print("rule ids:", ids)
+          assert results, "no results in SARIF"
+          EOF
+          echo "PASS"

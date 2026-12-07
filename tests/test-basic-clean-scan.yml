@@ -1,0 +1,62 @@
+name: Test basic scan of a clean project
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Remove stale SARIF
+        run: rm -f "$GITHUB_WORKSPACE/agent-audit-results.sarif"
+      - id: action
+        uses: .
+        with:
+          path: tests/fixtures/clean-project
+          fail-on: none
+          update-feeds: 'false'
+      - name: Assert exit-code is 0
+        env:
+          ACTUAL: ${{ steps.action.outputs.exit-code }}
+        run: |
+          echo "exit-code: $ACTUAL"
+          if [ "$ACTUAL" != "0" ]; then
+            echo "FAIL: expected exit-code 0"
+            exit 1
+          fi
+          echo "PASS"
+      - name: Assert counts are numeric
+        env:
+          FINDINGS: ${{ steps.action.outputs.findings-count }}
+          CRITICAL: ${{ steps.action.outputs.critical-count }}
+          HIGH: ${{ steps.action.outputs.high-count }}
+        run: |
+          echo "findings=$FINDINGS critical=$CRITICAL high=$HIGH"
+          for v in "$FINDINGS" "$CRITICAL" "$HIGH"; do
+            if ! echo "$v" | grep -qE '^[0-9]+$'; then
+              echo "FAIL: count '$v' is not a non-negative integer"
+              exit 1
+            fi
+          done
+          echo "PASS"
+      - name: Assert sarif-file output and file contents
+        env:
+          SARIF: ${{ steps.action.outputs.sarif-file }}
+        run: |
+          echo "sarif-file: $SARIF"
+          if [ "$SARIF" != "agent-audit-results.sarif" ]; then
+            echo "FAIL: expected sarif-file 'agent-audit-results.sarif'"
+            exit 1
+          fi
+          F="$GITHUB_WORKSPACE/$SARIF"
+          if [ ! -f "$F" ]; then
+            echo "FAIL: $F does not exist"
+            exit 1
+          fi
+          python3 - "$F" <<'EOF'
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          print("version:", d.get("version"))
+          assert d.get("version") == "2.1.0", "not SARIF 2.1.0"
+          assert isinstance(d.get("runs"), list) and d["runs"], "no runs"
+          EOF
+          echo "PASS"

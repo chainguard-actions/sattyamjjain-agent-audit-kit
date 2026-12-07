@@ -1,0 +1,224 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agent-audit-kit"
+version = "0.7.0"
+description = "Security scanner for MCP-connected AI agent pipelines"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.9"
+authors = [
+    {name = "Sattyam Jain"}
+]
+keywords = ["mcp", "security", "scanner", "ai-agents", "claude-code"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = [
+    "click>=8.1",
+    "pyyaml>=6.0",
+    "tomli>=2.0; python_version < '3.11'",
+]
+
+[project.optional-dependencies]
+# Data-flow analysis for TypeScript and JavaScript: AAK-TAINT-001 to -005 from
+# tool-handler parameters (`scanners/_taint/`) and AAK-MCP-STDIO-CMD-INJ-002.
+# Strictly optional: the scanners lazy-import these and fall back to sink
+# patterns and a proximity heuristic when they are absent, so the default
+# install stays dependency-light and offline. The Docker image (and so the
+# GitHub Action) installs it.
+# 0.23 is py-tree-sitter's floor: the first release whose `Language` takes the
+# capsule tree-sitter-typescript 0.23 returns. 0.21 wants `Language(ptr, name)`,
+# and 0.22 takes only the int pointer tree-sitter-typescript 0.21 returned, so
+# beside the current grammar either one failed to load it and the scan fell
+# back in silence. 0.23.2 is the newest py-tree-sitter for Python 3.9.
+# On Python 3.10 and later the floor is 0.25, the first py-tree-sitter that loads
+# grammars built for language ABI 15. The C#, Go, Rust and PHP grammars pip picks
+# there (c-sharp 0.24, go 0.25, rust 0.24, php 0.25) are, and beside
+# py-tree-sitter 0.23 or 0.24 all four fail to load, checked on 2026-12-07 in
+# fresh Python 3.10 to 3.13 environments, while 0.25 loads all eight.
+# tree-sitter-typescript 0.23 is the grammar the engine's node types and field
+# names were read from and tested on; older grammars name some of them
+# differently, and a node the engine does not know is a flow it misses.
+# The Java, Kotlin and C# grammars decide AAK-TAINT-JVM-*, AAK-TAINT-CSHARP-*
+# and AAK-SPRING-AI-FILTER-EXPR-001, the Go grammar AAK-TAINT-GO-*, and the Rust
+# grammar the Rust arm of AAK-TAINT-001, -003, -004 and -005; each floor is the
+# release the adapters were read from. On Python 3.9, whose newest py-tree-sitter
+# (0.23.2) loads grammars built for language ABI 14 only, Go stays below 0.24 and
+# Rust below 0.23.3: tree-sitter-rust 0.23.3 and later are built for ABI 15, and
+# their 3.9 wheels install but cannot load. tree-sitter-c-sharp publishes a
+# Python 3.9 wheel only for 0.23.1: the later releases ship a 3.10+ wheel and an
+# sdist that builds a module missing its external scanner on 3.9, which fails to
+# import.
+# The Ruby and PHP grammars decide AAK-TAINT-RUBY-* and AAK-TAINT-PHP-*.
+# tree-sitter-php's newest release for Python 3.9 is 0.23.11 (pip picks it
+# there; 0.24 and later need 3.10); its node types are the ones 0.25 writes.
+# No tree-sitter-swift release loads on 3.9 (0.7.x is grammar ABI 15, which
+# py-tree-sitter 0.23.2 cannot read), so Swift has no data-flow arm and none
+# is listed here: AAK-TAINT-SWIFT-* are pattern rules.
+#   pip install "agent-audit-kit[taint]"
+taint = [
+    "tree-sitter>=0.25; python_version >= '3.10'",
+    "tree-sitter>=0.23; python_version < '3.10'",
+    "tree-sitter-typescript>=0.23",
+    "tree-sitter-java>=0.23",
+    "tree-sitter-kotlin>=1.0",
+    "tree-sitter-c-sharp>=0.23.1; python_version >= '3.10'",
+    "tree-sitter-c-sharp==0.23.1; python_version < '3.10'",
+    "tree-sitter-go>=0.23; python_version >= '3.10'",
+    "tree-sitter-go>=0.23,<0.24; python_version < '3.10'",
+    "tree-sitter-rust>=0.23; python_version >= '3.10'",
+    "tree-sitter-rust>=0.23,<0.23.3; python_version < '3.10'",
+    "tree-sitter-ruby>=0.23.1",
+    "tree-sitter-php>=0.23.11",
+]
+# Signature verification for `agent-audit-kit verify-bundle --signature`, lazy-
+# imported like the taint extra. 4.1 is the floor: the oldest release checked to
+# verify a current release bundle offline (3.4's bundled trust root lacks the
+# current Rekor key), and the last one that still supports Python 3.9.
+#   pip install "agent-audit-kit[verify]"
+verify = [
+    "sigstore>=4.1",
+]
+# PDF output for `agent-audit-kit report` and `make report`, lazy-imported like the
+# two above. Without it `report` writes its text version and says so, and an
+# explicit `--format pdf` exits 2 with this install line instead of scanning.
+#   pip install "agent-audit-kit[pdf]"
+pdf = [
+    "reportlab>=4.0",
+]
+
+dev = [
+    # Pulls in the optional taint extra so CI exercises the tree-sitter
+    # data-flow path, not only the proximity fallback. Without it the
+    # grammar-gated tests skip on every runner and the analysis would ship with
+    # no CI coverage at all — the fallback tests would be the only thing green.
+    "agent-audit-kit[taint]",
+    # Same reason for the verify extra: tests/test_verify_bundle.py checks a real
+    # release signature and skips without sigstore, and until 0.6.9 nothing ran
+    # that path at all -- which is how it broke with sigstore 3.0 unnoticed.
+    "agent-audit-kit[verify]",
+    # And for the pdf extra: the report tests that build a real PDF skip without
+    # reportlab, so before it was declared CI only ever ran the text fallback.
+    "agent-audit-kit[pdf]",
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "mypy>=1.0",
+    # The cap used to sit below 0.16 because that release expanded ruff's default
+    # rule set and turned CI red on ~281 pre-existing style issues. The real
+    # problem was that the repo had no explicit rule selection, so CI enforced
+    # whatever ruff happened to ship. `[tool.ruff.lint] select` now pins that set,
+    # which makes the bound safe to widen — see the note there before touching it.
+    "ruff>=0.15,<0.18",
+    "types-PyYAML>=6.0",
+    # tests/test_docs_research_publishing.py imports the MkDocs build hook and
+    # skips as a whole module without MkDocs. CI installs only this extra, so the
+    # link-rewrite guard for the published research pages never ran there. 1.6 is
+    # the floor because the hook overrides `File.content_string`, added in 1.6.
+    "mkdocs>=1.6",
+    # tests/test_cbom.py validates `aak sbom --format cbom` against the vendored
+    # CycloneDX 1.7 schemas and skips that check without it. 4.18 is the floor:
+    # the `referencing` registry that resolves the schemas' relative $refs
+    # offline arrived there.
+    "jsonschema>=4.18",
+    # tests/test_output_junit.py validates `aak scan --format junit` against the
+    # Jenkins xUnit plugin's JUnit XSD, vendored under tests/fixtures/junit/, and
+    # skips that check without it: the standard library parses XML but cannot
+    # validate it against a schema. Test-only; the writer is stdlib.
+    "lxml>=5.0",
+    # tests/test_precommit_hook_selection.py checks which files the published hooks
+    # select with pre-commit's own manifest loader and classifier, and skips without
+    # it. The published hook selected nothing for many releases while a test of its
+    # ids passed. Pure Python; the cap holds the 4.x Classifier API the test calls.
+    "pre-commit>=4,<5",
+    # tests/test_proxy_real_client.py puts `aak proxy` between the official MCP
+    # Python SDK's server and client, the first real client the proxy is held to.
+    # Test-only: the proxy and the rest of AAK are stdlib and never import it. The
+    # SDK needs Python 3.10, so the 3.9 leg skips that file (and a guard test fails
+    # a CI run on 3.10+ where it did not install). The test is written for 2.x and
+    # skips on 1.x, whose client hangs a second test's session on a stale event loop.
+    "mcp>=2.3,<3; python_version >= '3.10'",
+]
+
+[project.scripts]
+agent-audit-kit = "agent_audit_kit.cli:main"
+# `aak` is the shorthand the docs, changelogs and release notes have used for
+# many releases (`aak scan`, `aak score`, `aak watch-cve`, ...) without ever
+# being installable, so every one of those snippets exits 127 when copied.
+# Same entry point, so the two names cannot drift.
+aak = "agent_audit_kit.cli:main"
+
+[project.urls]
+# PyPI shows these in the sidebar. Documentation pointed at the Pages root, which
+# serves the MCP Security Index, not the docs; tests/test_pyproject_urls.py now
+# holds every github.io URL to the Index root or a /docs/ page that has a source.
+# Homepage is the project page on the author's site.
+Homepage = "https://www.sattyamjjain.in/oss/agent-audit-kit"
+Documentation = "https://sattyamjjain.github.io/agent-audit-kit/docs/getting-started/"
+Source = "https://github.com/sattyamjjain/agent-audit-kit"
+Issues = "https://github.com/sattyamjjain/agent-audit-kit/issues"
+Changelog = "https://github.com/sattyamjjain/agent-audit-kit/blob/main/CHANGELOG.md"
+"MCP Security Index" = "https://sattyamjjain.github.io/agent-audit-kit/"
+
+[tool.hatch.build.targets.wheel]
+packages = ["agent_audit_kit"]
+# Nested CLAUDE.md files (agent_audit_kit/scanners/CLAUDE.md) are Claude Code
+# memory for contributors, not package data. Hatch ships every non-ignored file
+# under the package directory, so without this they would land in the wheel.
+exclude = ["**/CLAUDE.md"]
+
+# The Agent Skills and auditor agents `aak integrate` installs. Their source is the
+# plugin's tree, outside the package, so the wheel carries a copy
+# (agent_audit_kit/integrate/skills.py reads it, or the tree in a checkout).
+[tool.hatch.build.targets.wheel.force-include]
+"integrations/plugin/skills" = "agent_audit_kit/integrate/skills"
+"integrations/plugin/hosts/claude/agents" = "agent_audit_kit/integrate/agents/claude"
+"integrations/plugin/com.github.copilot/agents" = "agent_audit_kit/integrate/agents/copilot"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# tests/conftest.py adds `timing` to a test that bounds elapsed time; the Windows
+# and macOS CI legs deselect them (tests/_os_legs.py says why).
+markers = ["timing: bounds elapsed time; run on the Linux legs only"]
+
+[tool.ruff]
+# CVE fixtures contain intentionally broken / vulnerable code; they are
+# scanner INPUT, not library code, so lint them loosely. The conftest.py
+# fixtures are the files a rule quotes, a three-line import line and one that
+# does not parse included.
+extend-exclude = ["tests/fixtures/cves", "tests/fixtures/startup_hooks_conftest"]
+
+[tool.ruff.lint]
+# Pin the rule set explicitly. Without this, the repo lints against whatever
+# ruff ships as its default, so a ruff release can silently change what CI
+# enforces: 0.16 expanded the defaults from these 59 rules to a set that flags
+# 314 findings here (148 I001 import-order, 40 SIM102, 16 UP045, ...) — none of
+# them regressions, just rules this project never opted into. That is what broke
+# the `ruff>=0.15,<0.18` bump.
+#
+# These four selectors reproduce ruff 0.15's default set exactly (verified rule
+# for rule: 59 enabled either way, no additions, no removals), so pinning them
+# changes nothing about what is enforced today and makes the bound safe to widen.
+#
+# Adopting any of the newly-default rules is a separate, deliberate choice —
+# add the selector here and fix the findings in its own change, not as a side
+# effect of a dependency bump.
+select = ["E4", "E7", "E9", "F"]
+
+[[tool.mypy.overrides]]
+# reportlab is used only in output/pdf_report.py; it has no py.typed marker.
+module = ["reportlab", "reportlab.*", "sigstore", "sigstore.*"]
+ignore_missing_imports = true
