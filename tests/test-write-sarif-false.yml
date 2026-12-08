@@ -1,0 +1,27 @@
+name: Test write-sarif false
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - id: action
+        uses: .
+        with:
+          path: examples/vulnerable-configs/03-hardcoded-secrets
+          fail-on: none
+          write-sarif: 'false'
+          update-feeds: 'false'
+          comment-on-pr: 'false'
+      - name: Assert sarif-file unset while counts still computed
+        env:
+          SARIF: ${{ steps.action.outputs.sarif-file }}
+          EXIT_CODE: ${{ steps.action.outputs.exit-code }}
+          FINDINGS: ${{ steps.action.outputs.findings-count }}
+        run: |
+          echo "sarif-file='$SARIF' exit-code=$EXIT_CODE findings=$FINDINGS"
+          if [ -n "$SARIF" ]; then echo "FAIL: sarif-file should be unset"; exit 1; fi
+          if [ "$EXIT_CODE" != "0" ]; then echo "FAIL: expected exit-code 0"; exit 1; fi
+          if [ "${FINDINGS:-0}" -le 0 ]; then echo "FAIL: counts should still be read from the report"; exit 1; fi
+          echo "PASS"

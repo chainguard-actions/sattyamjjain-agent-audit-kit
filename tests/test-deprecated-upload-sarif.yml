@@ -1,0 +1,26 @@
+name: Test deprecated upload-sarif maps to write-sarif
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - id: action
+        uses: .
+        with:
+          path: tests/fixtures/clean-project
+          fail-on: none
+          upload-sarif: 'false'
+          write-sarif: 'true'
+          update-feeds: 'false'
+          comment-on-pr: 'false'
+      - name: Assert upload-sarif=false overrode write-sarif
+        env:
+          SARIF: ${{ steps.action.outputs.sarif-file }}
+          EXIT_CODE: ${{ steps.action.outputs.exit-code }}
+        run: |
+          echo "sarif-file='$SARIF' exit-code=$EXIT_CODE"
+          if [ -n "$SARIF" ]; then echo "FAIL: sarif-file should be unset because upload-sarif=false"; exit 1; fi
+          if [ "$EXIT_CODE" != "0" ]; then echo "FAIL: expected exit-code 0"; exit 1; fi
+          echo "PASS"
