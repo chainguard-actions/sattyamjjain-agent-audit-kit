@@ -1,0 +1,53 @@
+name: Test clean scan writes SARIF and passes
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Remove stale report
+        run: rm -f "$GITHUB_WORKSPACE/agent-audit-results.sarif"
+      - id: action
+        uses: .
+        with:
+          path: tests/fixtures/clean
+          fail-on: none
+          update-feeds: 'false'
+          comment-on-pr: 'false'
+      - name: Assert outputs
+        env:
+          EXIT_CODE: ${{ steps.action.outputs.exit-code }}
+          SARIF: ${{ steps.action.outputs.sarif-file }}
+          FINDINGS: ${{ steps.action.outputs.findings-count }}
+          CRITICAL: ${{ steps.action.outputs.critical-count }}
+          HIGH: ${{ steps.action.outputs.high-count }}
+        run: |
+          echo "exit-code: $EXIT_CODE"
+          echo "sarif-file: $SARIF"
+          echo "findings: $FINDINGS critical: $CRITICAL high: $HIGH"
+          if [ "$EXIT_CODE" != "0" ]; then
+            echo "FAIL: expected exit-code 0"; exit 1
+          fi
+          if [ "$SARIF" != "agent-audit-results.sarif" ]; then
+            echo "FAIL: expected sarif-file 'agent-audit-results.sarif'"; exit 1
+          fi
+          for v in "$FINDINGS" "$CRITICAL" "$HIGH"; do
+            if ! echo "$v" | grep -qE '^[0-9]+$'; then
+              echo "FAIL: count '$v' is not a number"; exit 1
+            fi
+          done
+          echo "PASS"
+      - name: Assert SARIF file is valid
+        run: |
+          F="$GITHUB_WORKSPACE/agent-audit-results.sarif"
+          if [ ! -s "$F" ]; then
+            echo "FAIL: $F missing or empty"; exit 1
+          fi
+          python3 -c "
+          import json,sys
+          d=json.load(open(sys.argv[1]))
+          assert 'runs' in d, 'no runs key'
+          print('SARIF version:', d.get('version'))
+          " "$F" || { echo "FAIL: invalid SARIF"; exit 1; }
+          echo "PASS"

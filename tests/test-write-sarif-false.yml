@@ -1,0 +1,35 @@
+name: Test write-sarif false keeps report out of workspace
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Remove stale report
+        run: rm -f "$GITHUB_WORKSPACE/agent-audit-results.sarif"
+      - id: action
+        uses: .
+        with:
+          path: examples/vulnerable-configs/01-no-auth-remote
+          fail-on: none
+          write-sarif: 'false'
+          update-feeds: 'false'
+          comment-on-pr: 'false'
+      - name: Assert sarif-file unset and no report in workspace
+        env:
+          SARIF: ${{ steps.action.outputs.sarif-file }}
+          FINDINGS: ${{ steps.action.outputs.findings-count }}
+        run: |
+          echo "sarif-file: '$SARIF'"
+          echo "findings: $FINDINGS"
+          if [ -n "$SARIF" ]; then
+            echo "FAIL: expected sarif-file to be unset"; exit 1
+          fi
+          if [ -e "$GITHUB_WORKSPACE/agent-audit-results.sarif" ]; then
+            echo "FAIL: report should not be written to workspace"; exit 1
+          fi
+          if ! echo "$FINDINGS" | grep -qE '^[0-9]+$' || [ "$FINDINGS" -lt 1 ]; then
+            echo "FAIL: counts should still be read from the temp report"; exit 1
+          fi
+          echo "PASS"
