@@ -100,6 +100,7 @@ Hardened by [Chainguard](https://www.chainguard.dev) from the upstream action at
 | v0.7.3 | [`v0.7.3`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.7.3) | [`4dfacf5`](https://github.com/sattyamjjain/agent-audit-kit/commit/4dfacf5d2648f7ba81760bfb22fc21b5c13fa518) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.7.3/HARDENING.md) |
 | v0.7.4 | [`v0.7.4`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.7.4) | [`e658509`](https://github.com/sattyamjjain/agent-audit-kit/commit/e6585090b63a14986221f051c1e1d5ad3d379801) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.7.4/HARDENING.md) |
 | v0.7.5 | [`v0.7.5`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.7.5) | [`e01be55`](https://github.com/sattyamjjain/agent-audit-kit/commit/e01be5516109472049c28dcd943b043bb2dc9e1b) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.7.5/HARDENING.md) |
+| v0.7.6 | [`v0.7.6`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/tree/v0.7.6) | [`6edfa01`](https://github.com/sattyamjjain/agent-audit-kit/commit/6edfa01ca4c01c4b2e2482bcc6613a89757faf98) | [`HARDENING.md`](https://github.com/chainguard-actions/sattyamjjain-agent-audit-kit/blob/v0.7.6/HARDENING.md) |
 
 ## Privacy
 
