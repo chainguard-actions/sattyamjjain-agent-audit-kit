@@ -1,0 +1,33 @@
+name: Test extra-reports writes additional formats
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Remove any stale reports
+        run: rm -f "$GITHUB_WORKSPACE/act-aak-junit.xml" "$GITHUB_WORKSPACE/act-aak.csv"
+      - id: action
+        uses: .
+        with:
+          path: tests/fixtures/act-vuln
+          fail-on: none
+          update-feeds: 'false'
+          comment-on-pr: 'false'
+          extra-reports: |
+            junit=act-aak-junit.xml
+
+              csv=act-aak.csv
+      - name: Assert extra reports exist
+        env:
+          EXIT_CODE: ${{ steps.action.outputs.exit-code }}
+        run: |
+          echo "exit-code=$EXIT_CODE"
+          ls -la "$GITHUB_WORKSPACE" | grep act-aak || true
+          if [ "$EXIT_CODE" != "0" ]; then echo "FAIL: expected exit-code 0"; exit 1; fi
+          for f in act-aak-junit.xml act-aak.csv; do
+            if [ ! -s "$GITHUB_WORKSPACE/$f" ]; then echo "FAIL: $f missing or empty"; exit 1; fi
+          done
+          if ! grep -q "<testsuite" "$GITHUB_WORKSPACE/act-aak-junit.xml"; then echo "FAIL: junit report lacks testsuite"; exit 1; fi
+          echo "PASS"
