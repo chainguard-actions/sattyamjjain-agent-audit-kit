@@ -1,0 +1,26 @@
+name: Test write-sarif false leaves sarif-file unset
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - id: action
+        uses: .
+        with:
+          path: tests/fixtures/vulnerable
+          fail-on: none
+          update-feeds: 'false'
+          write-sarif: 'false'
+      - name: Assert sarif-file unset but counts still produced
+        env:
+          SARIF: ${{ steps.action.outputs.sarif-file }}
+          FINDINGS: ${{ steps.action.outputs.findings-count }}
+          EXIT_CODE: ${{ steps.action.outputs.exit-code }}
+        run: |
+          echo "sarif='$SARIF' findings=$FINDINGS exit=$EXIT_CODE"
+          if [ -n "$SARIF" ]; then echo "FAIL: sarif-file should be unset"; exit 1; fi
+          if [ "$EXIT_CODE" != "0" ]; then echo "FAIL: expected exit-code 0"; exit 1; fi
+          if [ -z "$FINDINGS" ] || [ "$FINDINGS" -lt 1 ]; then echo "FAIL: expected findings to be counted"; exit 1; fi
+          echo "PASS"
