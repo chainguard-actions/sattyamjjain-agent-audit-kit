@@ -1,0 +1,26 @@
+name: Test scan of a vulnerable MCP config reports findings
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - id: action
+        uses: .
+        with:
+          path: examples/vulnerable-configs/03-hardcoded-secrets
+          update-feeds: 'false'
+          fail-on: none
+      - name: Assert findings reported
+        env:
+          EXIT_CODE: ${{ steps.action.outputs.exit-code }}
+          FINDINGS: ${{ steps.action.outputs.findings-count }}
+          SARIF: ${{ steps.action.outputs.sarif-file }}
+        run: |
+          echo "exit-code=$EXIT_CODE findings=$FINDINGS sarif=$SARIF"
+          if [ "$EXIT_CODE" != "0" ]; then echo "FAIL: fail-on none should exit 0"; exit 1; fi
+          case "$FINDINGS" in ''|*[!0-9]*) echo "FAIL: non-numeric findings"; exit 1;; esac
+          if [ "$FINDINGS" -lt 1 ]; then echo "FAIL: expected findings > 0"; exit 1; fi
+          if [ ! -f "$GITHUB_WORKSPACE/$SARIF" ]; then echo "FAIL: SARIF missing"; exit 1; fi
+          echo "PASS"

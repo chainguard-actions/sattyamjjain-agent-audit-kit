@@ -1,0 +1,47 @@
+name: Test basic scan of a clean project
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Remove any stale SARIF
+        run: rm -f "$GITHUB_WORKSPACE/agent-audit-results.sarif"
+      - id: action
+        uses: .
+        with:
+          path: tests/fixtures/clean-project
+          update-feeds: 'false'
+          fail-on: high
+      - name: Assert outputs
+        env:
+          EXIT_CODE: ${{ steps.action.outputs.exit-code }}
+          FINDINGS: ${{ steps.action.outputs.findings-count }}
+          CRITICAL: ${{ steps.action.outputs.critical-count }}
+          HIGH: ${{ steps.action.outputs.high-count }}
+          SARIF: ${{ steps.action.outputs.sarif-file }}
+        run: |
+          echo "exit-code=$EXIT_CODE findings=$FINDINGS critical=$CRITICAL high=$HIGH sarif=$SARIF"
+          if [ "$EXIT_CODE" != "0" ]; then echo "FAIL: exit-code should be 0"; exit 1; fi
+          for v in "$FINDINGS" "$CRITICAL" "$HIGH"; do
+            case "$v" in ''|*[!0-9]*) echo "FAIL: non-numeric count '$v'"; exit 1;; esac
+          done
+          if [ "$CRITICAL" != "0" ] || [ "$HIGH" != "0" ]; then
+            echo "FAIL: clean project should have no critical/high findings"; exit 1
+          fi
+          if [ "$SARIF" != "agent-audit-results.sarif" ]; then
+            echo "FAIL: unexpected sarif-file '$SARIF'"; exit 1
+          fi
+          echo "PASS"
+      - name: Assert SARIF file is valid
+        run: |
+          f="$GITHUB_WORKSPACE/agent-audit-results.sarif"
+          if [ ! -f "$f" ]; then echo "FAIL: SARIF not written to workspace"; exit 1; fi
+          python3 -c "
+          import json,sys
+          d=json.load(open('$f'))
+          assert 'runs' in d and isinstance(d['runs'], list) and d['runs'], 'no runs'
+          print('version', d.get('version'))
+          "
+          echo "PASS"
