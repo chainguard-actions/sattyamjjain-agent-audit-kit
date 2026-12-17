@@ -1,0 +1,32 @@
+name: Test scan reports findings without failing (fail-on none)
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Remove stale report
+        run: rm -f "$GITHUB_WORKSPACE/agent-audit-results.sarif"
+      - id: action
+        uses: .
+        with:
+          path: tests/fixtures/vulnerable-project
+          fail-on: none
+          update-feeds: 'false'
+          comment-on-pr: 'false'
+      - name: Assert findings were reported
+        env:
+          EXIT_CODE: ${{ steps.action.outputs.exit-code }}
+          FINDINGS: ${{ steps.action.outputs.findings-count }}
+          SARIF: ${{ steps.action.outputs.sarif-file }}
+        run: |
+          echo "exit-code=$EXIT_CODE findings=$FINDINGS sarif=$SARIF"
+          if [ "$EXIT_CODE" != "0" ]; then echo "FAIL: exit-code should be 0 with fail-on none"; exit 1; fi
+          if ! [[ "$FINDINGS" =~ ^[0-9]+$ ]] || [ "$FINDINGS" -lt 1 ]; then echo "FAIL: expected findings > 0"; exit 1; fi
+          F="$GITHUB_WORKSPACE/$SARIF"
+          if [ ! -f "$F" ]; then echo "FAIL: SARIF not found at $F"; exit 1; fi
+          N=$(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(len(d['runs'][0].get('results',[])))" "$F")
+          echo "SARIF results: $N"
+          if [ "$N" -lt 1 ]; then echo "FAIL: SARIF has no results"; exit 1; fi
+          echo "PASS"
