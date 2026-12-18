@@ -1,0 +1,34 @@
+name: Test fail-on none reports findings without failing
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - id: action
+        uses: .
+        with:
+          path: tests/fixtures/vulnerable-project
+          fail-on: none
+          update-feeds: 'false'
+          comment-on-pr: 'false'
+      - name: Assert findings reported and exit 0
+        env:
+          EXIT_CODE: ${{ steps.action.outputs.exit-code }}
+          FINDINGS: ${{ steps.action.outputs.findings-count }}
+          SARIF: ${{ steps.action.outputs.sarif-file }}
+        run: |
+          echo "exit-code=$EXIT_CODE findings=$FINDINGS sarif=$SARIF"
+          if [ "$EXIT_CODE" != "0" ]; then echo "FAIL: expected exit-code 0"; exit 1; fi
+          if [ -z "$FINDINGS" ] || [ "$FINDINGS" -lt 1 ]; then
+            echo "FAIL: expected at least one finding"; exit 1
+          fi
+          python3 -c "
+          import json
+          d = json.load(open('$GITHUB_WORKSPACE/$SARIF'))
+          n = len(d['runs'][0].get('results', []))
+          print('results:', n)
+          assert n >= 1
+          "
+          echo "PASS"

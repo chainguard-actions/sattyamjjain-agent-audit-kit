@@ -1,0 +1,42 @@
+name: Test basic scan of a clean project
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - id: action
+        uses: .
+        with:
+          path: tests/fixtures/clean-project
+          fail-on: none
+          update-feeds: 'false'
+          comment-on-pr: 'false'
+      - name: Assert outputs
+        env:
+          EXIT_CODE: ${{ steps.action.outputs.exit-code }}
+          FINDINGS: ${{ steps.action.outputs.findings-count }}
+          CRITICAL: ${{ steps.action.outputs.critical-count }}
+          HIGH: ${{ steps.action.outputs.high-count }}
+          SARIF: ${{ steps.action.outputs.sarif-file }}
+        run: |
+          echo "exit-code=$EXIT_CODE findings=$FINDINGS critical=$CRITICAL high=$HIGH sarif=$SARIF"
+          if [ "$EXIT_CODE" != "0" ]; then echo "FAIL: expected exit-code 0"; exit 1; fi
+          for v in "$FINDINGS" "$CRITICAL" "$HIGH"; do
+            case "$v" in ''|*[!0-9]*) echo "FAIL: count '$v' is not numeric"; exit 1 ;; esac
+          done
+          if [ "$SARIF" != "agent-audit-results.sarif" ]; then
+            echo "FAIL: expected sarif-file 'agent-audit-results.sarif'"; exit 1
+          fi
+          if [ ! -f "$GITHUB_WORKSPACE/$SARIF" ]; then
+            echo "FAIL: SARIF file not found in workspace"; exit 1
+          fi
+          python3 -c "
+          import json, sys
+          d = json.load(open('$GITHUB_WORKSPACE/$SARIF'))
+          assert d.get('version') == '2.1.0', d.get('version')
+          assert isinstance(d.get('runs'), list) and d['runs'], 'no runs'
+          print('SARIF results:', len(d['runs'][0].get('results', [])))
+          "
+          echo "PASS"

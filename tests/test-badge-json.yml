@@ -1,0 +1,32 @@
+name: Test badge-json writes a shields.io badge
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Remove stale badge
+        run: rm -f "$GITHUB_WORKSPACE/aak-badge.json" || true
+      - id: action
+        uses: .
+        with:
+          path: tests/fixtures/clean-project
+          fail-on: none
+          update-feeds: 'false'
+          comment-on-pr: 'false'
+          badge-json: aak-badge.json
+      - name: Assert badge written
+        env:
+          EXIT_CODE: ${{ steps.action.outputs.exit-code }}
+        run: |
+          echo "exit-code=$EXIT_CODE"
+          if [ "$EXIT_CODE" != "0" ]; then echo "FAIL: expected exit-code 0"; exit 1; fi
+          if [ ! -s "$GITHUB_WORKSPACE/aak-badge.json" ]; then echo "FAIL: badge missing"; exit 1; fi
+          cat "$GITHUB_WORKSPACE/aak-badge.json"
+          python3 -c "
+          import json
+          d = json.load(open('$GITHUB_WORKSPACE/aak-badge.json'))
+          assert 'message' in d and 'label' in d, d
+          "
+          echo "PASS"
