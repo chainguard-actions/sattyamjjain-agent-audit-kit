@@ -1,0 +1,35 @@
+name: Test vulnerable MCP config reports findings
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - id: action
+        uses: .
+        with:
+          path: tests/fixtures/vulnerable-mcp
+          update-feeds: 'false'
+          fail-on: none
+          comment-on-pr: 'false'
+      - name: Assert findings reported
+        env:
+          EXIT_CODE: ${{ steps.action.outputs.exit-code }}
+          FINDINGS: ${{ steps.action.outputs.findings-count }}
+          CRITICAL: ${{ steps.action.outputs.critical-count }}
+          HIGH: ${{ steps.action.outputs.high-count }}
+        run: |
+          echo "exit-code=$EXIT_CODE findings=$FINDINGS critical=$CRITICAL high=$HIGH"
+          if [ "$EXIT_CODE" != "0" ]; then echo "FAIL: fail-on none should exit 0"; exit 1; fi
+          if ! echo "$FINDINGS" | grep -qE '^[0-9]+$' || [ "$FINDINGS" -le 0 ]; then
+            echo "FAIL: expected findings-count > 0"; exit 1
+          fi
+          if [ $((CRITICAL + HIGH)) -gt "$FINDINGS" ]; then
+            echo "FAIL: critical+high exceeds total"; exit 1
+          fi
+          echo "PASS"
+      - name: Assert SARIF contains results
+        run: |
+          python3 -c "import json; d=json.load(open('agent-audit-results.sarif')); r=d['runs'][0].get('results',[]); print(len(r),'results'); assert r" || { echo "FAIL: no SARIF results"; exit 1; }
+          echo "PASS"

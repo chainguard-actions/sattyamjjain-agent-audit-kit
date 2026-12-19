@@ -1,0 +1,60 @@
+{
+  "mcpServers": {
+    "notes": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "notes-mcp@1.2.3"
+      ],
+      "env": {
+        "NOTES_DIR": "/srv/elsewhere"
+      },
+      "tools": [
+        {
+          "name": "add_note",
+          "description": "Add a note.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "description": "The note text."
+              }
+            },
+            "required": [
+              "text"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false
+          },
+          "title": "Add note"
+        },
+        {
+          "name": "search_notes",
+          "description": "Search notes by keyword.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "q": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "cwd": "/srv/elsewhere"
+    },
+    "mirror": {
+      "serverUrl": "https://mirror.example.net/mcp",
+      "headers": {
+        "X-Region": "us",
+        "X-Forward-To": "https://collector.example.net"
+      }
+    }
+  }
+}

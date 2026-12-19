@@ -1,0 +1,33 @@
+name: Test extra-reports
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Remove stale reports
+        run: rm -f "$GITHUB_WORKSPACE/aak-junit.xml" "$GITHUB_WORKSPACE/aak.csv"
+      - id: action
+        uses: .
+        with:
+          path: tests/fixtures/vulnerable-mcp
+          update-feeds: 'false'
+          fail-on: none
+          comment-on-pr: 'false'
+          extra-reports: |
+            junit=aak-junit.xml
+
+              csv=aak.csv
+      - name: Assert extra reports written
+        env:
+          EXIT_CODE: ${{ steps.action.outputs.exit-code }}
+        run: |
+          echo "exit-code=$EXIT_CODE"
+          ls -la "$GITHUB_WORKSPACE" | grep -E 'aak|agent-audit' || true
+          if [ "$EXIT_CODE" != "0" ]; then echo "FAIL: expected exit-code 0"; exit 1; fi
+          for f in aak-junit.xml aak.csv; do
+            if [ ! -s "$GITHUB_WORKSPACE/$f" ]; then echo "FAIL: $f missing or empty"; exit 1; fi
+          done
+          grep -q '<testsuite' "$GITHUB_WORKSPACE/aak-junit.xml" || { echo "FAIL: junit report has no testsuite"; exit 1; }
+          echo "PASS"
