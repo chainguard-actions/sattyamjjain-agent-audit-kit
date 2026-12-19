@@ -1,0 +1,36 @@
+name: Test severity filter reduces reported findings
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - id: low
+        uses: .
+        with:
+          path: tests/fixtures/vulnerable
+          severity: low
+          fail-on: none
+          update-feeds: 'false'
+          write-sarif: 'false'
+      - id: critical
+        uses: .
+        with:
+          path: tests/fixtures/vulnerable
+          severity: critical
+          fail-on: none
+          update-feeds: 'false'
+          write-sarif: 'false'
+      - name: Assert critical-only count <= low count
+        env:
+          LOW: ${{ steps.low.outputs.findings-count }}
+          CRIT: ${{ steps.critical.outputs.findings-count }}
+        run: |
+          echo "low=$LOW critical-only=$CRIT"
+          if ! echo "$LOW" | grep -qE '^[0-9]+$' || ! echo "$CRIT" | grep -qE '^[0-9]+$'; then
+            echo "FAIL: non-numeric counts"; exit 1
+          fi
+          if [ "$LOW" -lt 1 ]; then echo "FAIL: expected findings at low"; exit 1; fi
+          if [ "$CRIT" -gt "$LOW" ]; then echo "FAIL: critical filter reported more findings"; exit 1; fi
+          echo "PASS"
