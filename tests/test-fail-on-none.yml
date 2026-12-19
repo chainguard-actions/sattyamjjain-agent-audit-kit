@@ -1,0 +1,42 @@
+name: Test fail-on none reports but passes
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - id: action
+        uses: .
+        with:
+          path: examples/vulnerable-configs/03-hardcoded-secrets
+          fail-on: none
+          update-feeds: 'false'
+      - name: Assert exit-code 0 with findings
+        env:
+          EXIT_CODE: ${{ steps.action.outputs.exit-code }}
+          FINDINGS: ${{ steps.action.outputs.findings-count }}
+        run: |
+          echo "exit-code=$EXIT_CODE findings=$FINDINGS"
+          if [ "$EXIT_CODE" != "0" ]; then
+            echo "FAIL: expected exit-code 0"
+            exit 1
+          fi
+          if [ -z "$FINDINGS" ] || [ "$FINDINGS" -le 0 ]; then
+            echo "FAIL: expected findings-count > 0"
+            exit 1
+          fi
+          echo "PASS"
+      - name: Assert SARIF contains secret findings
+        run: |
+          F="$GITHUB_WORKSPACE/agent-audit-results.sarif"
+          test -f "$F" || { echo "FAIL: $F missing"; exit 1; }
+          python3 -c "
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          ids = {r.get('ruleId', '') for r in d['runs'][0].get('results', [])}
+          print('rule ids:', sorted(ids))
+          if not any(i.startswith('AAK-SECRET-') or i == 'AAK-MCP-003' for i in ids):
+              print('FAIL: no secret findings'); sys.exit(1)
+          " "$F"
+          echo "PASS"

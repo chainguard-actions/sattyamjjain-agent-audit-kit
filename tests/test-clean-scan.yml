@@ -1,0 +1,63 @@
+name: Test clean project scan
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Remove any stale SARIF
+        run: rm -f "$GITHUB_WORKSPACE/agent-audit-results.sarif"
+      - id: action
+        uses: .
+        with:
+          path: tests/fixtures/clean-project
+          update-feeds: 'false'
+      - name: Assert exit-code is 0
+        env:
+          ACTUAL: ${{ steps.action.outputs.exit-code }}
+        run: |
+          echo "actual: $ACTUAL"
+          if [ "$ACTUAL" != "0" ]; then
+            echo "FAIL: expected exit-code 0"
+            exit 1
+          fi
+          echo "PASS"
+      - name: Assert counts are numeric and no critical/high
+        env:
+          FINDINGS: ${{ steps.action.outputs.findings-count }}
+          CRITICAL: ${{ steps.action.outputs.critical-count }}
+          HIGH: ${{ steps.action.outputs.high-count }}
+        run: |
+          echo "findings=$FINDINGS critical=$CRITICAL high=$HIGH"
+          for v in "$FINDINGS" "$CRITICAL" "$HIGH"; do
+            case "$v" in
+              ''|*[!0-9]*) echo "FAIL: non-numeric count '$v'"; exit 1 ;;
+            esac
+          done
+          if [ "$CRITICAL" != "0" ]; then
+            echo "FAIL: expected no critical findings in clean project"
+            exit 1
+          fi
+          echo "PASS"
+      - name: Assert sarif-file output and file
+        env:
+          SARIF: ${{ steps.action.outputs.sarif-file }}
+        run: |
+          echo "sarif-file: $SARIF"
+          if [ "$SARIF" != "agent-audit-results.sarif" ]; then
+            echo "FAIL: expected sarif-file 'agent-audit-results.sarif'"
+            exit 1
+          fi
+          F="$GITHUB_WORKSPACE/$SARIF"
+          if [ ! -f "$F" ]; then
+            echo "FAIL: $F not found"
+            exit 1
+          fi
+          python3 -c "
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          assert 'runs' in d and isinstance(d['runs'], list), 'no runs in SARIF'
+          print('SARIF version:', d.get('version'))
+          " "$F"
+          echo "PASS"

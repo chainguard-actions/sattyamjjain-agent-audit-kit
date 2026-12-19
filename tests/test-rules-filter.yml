@@ -1,0 +1,37 @@
+name: Test rules filter
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - id: action
+        uses: .
+        with:
+          path: examples/vulnerable-configs/03-hardcoded-secrets
+          rules: AAK-MCP-003
+          fail-on: none
+          update-feeds: 'false'
+      - name: Assert only the selected rule fired
+        env:
+          EXIT_CODE: ${{ steps.action.outputs.exit-code }}
+          FINDINGS: ${{ steps.action.outputs.findings-count }}
+        run: |
+          echo "exit-code=$EXIT_CODE findings=$FINDINGS"
+          if [ "$EXIT_CODE" != "0" ]; then
+            echo "FAIL: expected exit-code 0"
+            exit 1
+          fi
+          python3 -c "
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          ids = [r.get('ruleId', '') for r in d['runs'][0].get('results', [])]
+          print('rule ids:', sorted(set(ids)))
+          if 'AAK-MCP-003' not in ids:
+              print('FAIL: AAK-MCP-003 did not fire'); sys.exit(1)
+          bad = [i for i in ids if i.startswith('AAK-SECRET-')]
+          if bad:
+              print('FAIL: filtered-out rules fired:', bad); sys.exit(1)
+          " "$GITHUB_WORKSPACE/agent-audit-results.sarif"
+          echo "PASS"
