@@ -1,0 +1,46 @@
+{
+  "mcpServers": {
+    "srv": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@acme/mcp-server@latest"
+      ]
+    },
+    "win": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "-y",
+        "@acme/mcp-server"
+      ]
+    },
+    "bridge": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "supergateway@3.4.0",
+        "--stdio",
+        "npx -y acme-mcp-server"
+      ]
+    },
+    "dotnet-dnx": {
+      "command": "dotnet",
+      "args": [
+        "dnx",
+        "Acme.McpTools",
+        "--yes"
+      ]
+    },
+    "dotnet-tool-exec": {
+      "command": "dotnet",
+      "args": [
+        "tool",
+        "exec",
+        "Acme.McpTools",
+        "--yes"
+      ]
+    }
+  }
+}
