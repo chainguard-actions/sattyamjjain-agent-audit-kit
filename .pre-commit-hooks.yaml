@@ -1,0 +1,43 @@
+# The default hook runs when a commit touches a file AAK reads other than source
+# code: agent configs, hooks, skills and instruction files, and the manifests,
+# lockfiles (Maven's, NuGet's, Bundler's, Composer's and SwiftPM's included),
+# workflows and Dockerfiles its supply-chain rules read. `files` is a
+# suffix-and-name regex rather than a list of agent paths because scanners also
+# read generic names (README.md, openapi.json, values.yaml, METADATA,
+# packages.config, Package.resolved).
+# tests/test_precommit_hook_selection.py fails when a scanner reports a finding on a
+# file this regex does not select, or when a project file `agent_audit_kit/surfaces.py`
+# says a scanner reads is not selected. Neither hook sets `types`: pre-commit requires a
+# file to carry every tag listed there, and no file is both json and yaml.
+#
+# Both hooks print console output (pre-commit shows it only when the hook fails),
+# fail on HIGH and CRITICAL as `--ci` does, and write no SARIF into the tree.
+- id: agent-audit-kit
+  name: AgentAuditKit (agent configs, hooks, skills, manifests)
+  description: Scan the project when an agent config, instruction file, manifest, lockfile, workflow or Dockerfile changes
+  entry: agent-audit-kit scan
+  language: python
+  pass_filenames: false
+  args: ['--fail-on', 'high', '--severity', 'high', '--quiet', '--no-step-summary']
+  files: |
+    (?x)^(
+      .*\.(json|jsonc|json5|ya?ml|toml|md|mdc|txt|lock|lockb|lockfile|cfg|conf|ini|xml|gradle|kts|properties|csproj|fsproj|vbproj|props|sum|mod|pth|sh|ps1|sql|crt|pem|env|code-workspace|mcpb)
+      |(.*/)?(Dockerfile|Containerfile)([.-][^/]*)?
+      |(.*/)?\.env(\.[^/]*)?
+      |(.*/)?\.(cursorrules|windsurfrules|roorules|clinerules|nvmrc|python-version|tool-versions|npmrc|pypirc)
+      |(.*/)?\.(roo|kiro)/rules
+      |(.*/)?\.(goosehints|rules|augment-guidelines)
+      |(.*/)?\.roo/rules(-[^/]+)?/.+|(.*/)?\.continue/prompts/[^/]+
+      |(.*/)?\.kiro/hooks/[^/]+\.kiro\.hook|(.*/)?\.clinerules/hooks/[^/]+
+      |(.*/)?(METADATA|RECORD|Gemfile|Pipfile|sshd_config|CODEOWNERS|packages\.config|Package\.resolved)
+    )$
+# For MCP server authors, whose source files carry the taint and sink rules: runs
+# the same scan on every commit, a source-only commit included.
+- id: agent-audit-kit-all
+  name: AgentAuditKit (every commit)
+  description: Scan the project on every commit, including commits that change only source code
+  entry: agent-audit-kit scan
+  language: python
+  pass_filenames: false
+  always_run: true
+  args: ['--fail-on', 'high', '--severity', 'high', '--quiet', '--no-step-summary']
